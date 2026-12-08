@@ -74,20 +74,16 @@
           <div class="research__body">
             <h3>Stanford Center for AI in Medicine &amp; Imaging (AIMI)</h3>
             <p>
-              Built an AI model that measures heart function from children’s ultrasound videos and
-              flags its own unreliable estimates. Showed that handing the model’s least-confident cases
-              to a doctor makes it more accurate — including on simulated low-cost handheld scans — and that
-              it catches poor-quality scans in a separate adult dataset.
+              Built an AI that measures heart function from children’s ultrasound videos and flags when its
+              own answer might be wrong. Passing those flagged cases to a doctor makes the whole system more accurate.
             </p>
             <p>
-              Extended a heart-motion tracking model (VoxelMorph deformable registration on EchoNet-Pediatric)
-              to report its own uncertainty — exploring Monte Carlo dropout, a learned variance head, and a
-              flow-matching posterior — cutting physically impossible motion estimates <strong>tenfold</strong>.
+              Also taught a heart-motion tracking model to report its own uncertainty, which cut physically
+              impossible results <strong>tenfold</strong>.
             </p>
-            <ul class="tags"><li>Pediatric echocardiography</li><li>Uncertainty estimation</li><li>Flow matching</li><li>PyTorch</li><li>Manuscript in preparation</li></ul>
+            <ul class="tags"><li>Manuscript in preparation</li></ul>
             <p class="links">
-              <a href="https://github.com/Fusingchart/FlowMorphUncertainty" target="_blank" rel="noopener">FlowMorphUncertainty ↗</a>
-              <a href="https://github.com/Fusingchart/VoxelmorphUncertaintyEstimation" target="_blank" rel="noopener">VoxelMorph uncertainty ↗</a>
+              <a href="https://github.com/Fusingchart/FlowMorphUncertainty" target="_blank" rel="noopener">Code ↗</a>
             </p>
           </div>
         </article>
@@ -95,14 +91,13 @@
         <article class="research reveal">
           <div class="research__meta">
             <span class="date">Jun 2026 – Present</span>
-            <span class="role">Co-author, 4-student team · Logit Labs</span>
+            <span class="role">Co-author · Logit Labs</span>
           </div>
           <div class="research__body">
             <h3>Prediction-Market Forecasting</h3>
             <p>
-              Built most of the data and modeling pipeline, covering <strong>1.3 billion trades</strong> on
-              Polymarket. Our models predicted event outcomes better than the market price itself — something
-              leading off-the-shelf forecasting models could not do.
+              Built most of the data and modeling pipeline across <strong>1.3 billion</strong> Polymarket trades.
+              Our models predict how events turn out better than the market price does.
             </p>
             <ol class="pubs">
               <li>
@@ -114,7 +109,7 @@
               <li>
                 <span class="pub__authors">L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar.</span>
                 <span class="pub__title">“MarketGPR: Extracting Real-Time Geopolitical Risk from Prediction Markets.”</span>
-                <span class="pub__venue">IEEE conference — turns prediction-market prices into a daily geopolitical-risk measure that tracks the leading newspaper-based index.</span>
+                <span class="pub__venue">IEEE conference</span>
                 <span class="badge badge--accepted">Accepted · to appear</span>
               </li>
             </ol>
@@ -124,18 +119,17 @@
         <article class="research reveal">
           <div class="research__meta">
             <span class="date">Aug 2026 – Present</span>
-            <span class="role">Student Researcher</span>
+            <span class="role">For Sno-King Watershed Council</span>
           </div>
           <div class="research__body">
-            <h3>Stream Water-Quality Forecasting · Sno-King Watershed Council</h3>
+            <h3>Forecasting Stream Health</h3>
             <p>
-              Pitched and built a model that forecasts stream water quality from 11 years of volunteer
-              monitoring data across 100+ sites, plus a local forecasting tool that flags planned site visits
-              where a forecast falls outside Washington State freshwater criteria.
+              Pitched a local watershed council on forecasting its streams, then built the model from 11 years
+              of volunteer data across 100+ sites.
             </p>
             <div class="metrics">
-              <div><strong>35%</strong><span>more accurate water-temperature forecasts vs. baseline</span></div>
-              <div><strong>22%</strong><span>more accurate dissolved-oxygen forecasts vs. baseline</span></div>
+              <div><strong>35%</strong><span>better water-temperature forecasts</span></div>
+              <div><strong>22%</strong><span>better oxygen forecasts</span></div>
             </div>
             <p class="links">
               <a href="https://github.com/Fusingchart/watershed_model" target="_blank" rel="noopener">Code ↗</a>
@@ -146,15 +140,13 @@
         <article class="research reveal">
           <div class="research__meta">
             <span class="date">Aug 2026 – Present</span>
-            <span class="role">Independent · WSSEF 2027</span>
+            <span class="role">Independent</span>
           </div>
           <div class="research__body">
             <h3>Wildfire Spread Prediction in Washington</h3>
             <p>
-              Showed that WILDFIRE-FM, a published AI wildfire-spread model trained on California fires, does
-              no better than chance in Washington — and found the cause. Built a Washington fire-spread dataset
-              (2018–2025) from VIIRS satellite detections and HRRR weather data, plus a neural network that
-              predicts where fires will spread next better than the standard baseline.
+              Showed that a published wildfire AI trained on California fires does no better than a coin flip in
+              Washington, figured out why, and built a model that works here.
             </p>
             <p class="links">
               <a href="https://github.com/Fusingchart/wssef-wildfire" target="_blank" rel="noopener">Code ↗</a>
@@ -192,13 +184,12 @@
               <h3>Gaize</h3>
               <span class="date">Sep 2026</span>
             </div>
-            <p class="card__role">Developer, 4-person team · <span class="win">🏆 Main Track Grand Champion</span>, Frontier Cascadia Hackathon</p>
+            <p class="card__role"><span class="win">🏆 Grand Champion</span>, Frontier Cascadia Hackathon</p>
             <p>
-              Eye-tracking software that lets people with motor impairments control a Mac with only a webcam:
-              look to move the pointer, blink to click, type whole sentences. I built the control layer —
-              cursor movement, blink-to-click, and the on-screen keyboard.
+              Control a Mac with just your eyes and a webcam: look to move, blink to click. Built for people who
+              can’t use a mouse. I built the control layer on a team of four.
             </p>
-            <p class="card__note">AI word prediction made typing ~3× faster in testing. Won $2,500 + $15,000 in cash and awards.</p>
+            <p class="card__note">Won $17,500 in cash and awards.</p>
             <p class="links"><a href="https://github.com/maloocas/Gaize" target="_blank" rel="noopener">Code ↗</a></p>
           </article>
 
@@ -207,14 +198,12 @@
               <h3>StreamWatch</h3>
               <span class="date">Jun – Oct 2026</span>
             </div>
-            <p class="card__role">Solo developer · Congressional App Challenge 2026</p>
+            <p class="card__role">Congressional App Challenge 2026</p>
             <p>
-              iOS app for Washington’s 1st Congressional District. Photograph a stream or storm drain and a
-              Gemini vision model identifies oil sheen, foam, algal bloom, discoloration or debris, then emails
-              the report to the responsible agency. Agencies mark reports resolved with one click, and beaches
-              are rated Safe, Caution or Avoid from EPA and King County data plus live reports.
+              Photograph a polluted stream and AI identifies the problem and reports it to the right agency.
+              It also tells you which beaches are safe for swimming.
             </p>
-            <p class="card__note">Refined with Sno-King Watershed Council, Puget Soundkeeper, Adopt A Stream Foundation &amp; WA Ecology. Demoed at StreamFest 2026.</p>
+            <p class="card__note">Built with feedback from local watershed groups and WA Ecology.</p>
             <p class="links"><a href="https://github.com/Fusingchart/StreamWatch" target="_blank" rel="noopener">Code ↗</a></p>
           </article>
 
@@ -223,11 +212,10 @@
               <h3>FTC VisionStack</h3>
               <span class="date">Nov 2026</span>
             </div>
-            <p class="card__role">Open-source curriculum · FTC Team 21229 Quality Control</p>
+            <p class="card__role">Open-source course · FTC Team Quality Control</p>
             <p>
-              A free computer-vision course for FIRST Tech Challenge teams: 12 modules and 48 lessons from
-              camera geometry to autonomous integration, 18 project guides with FTC SDK Java examples,
-              30 Java recipes and 7 interactive labs.
+              A free computer-vision course for robotics teams, from camera basics to fully autonomous robots:
+              48 lessons plus interactive labs.
             </p>
             <p class="links">
               <a href="https://fusingchart.github.io/ftc-visionstack/" target="_blank" rel="noopener">Website ↗</a>
@@ -242,22 +230,22 @@
             </div>
             <p class="card__role">Independent math project</p>
             <p>
-              Wrote a C program that verified this open graph-theory conjecture for all
-              <strong>1.3 million trees</strong> up to 20 vertices, and proved a related result for one family of trees.
+              Checked an open graph-theory conjecture against all <strong>1.3 million trees</strong> up to
+              20 vertices. It held. Also proved a related result.
             </p>
           </article>
         </div>
 
         <h3 class="subhead reveal">More projects</h3>
         <ul class="minis reveal">
-          <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a> — MCP server that lets an AI assistant compare colleges (cost, debt, earnings) and find scholarships using Dept. of Education and Dept. of Labor data.</li>
-          <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">AI Glasses ↗</a> — in-progress DIY AR glasses: hear what you’re talking about and surface matching notes and web results as overlay cards.</li>
-          <li><b>replaycache</b> — lets AI web agents reuse steps they already worked out instead of re-planning every website visit.</li>
-          <li><b>TinyLLM</b> — a small language model trained to tutor students on introductory physics problems.</li>
-          <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a> — curiosity-driven reinforcement-learning agent with exploration heatmaps.</li>
-          <li><b>Battlecode 2026</b> — solo AI bot in C++ for the real-time strategy game competition.</li>
-          <li><b>SolarRollar</b> — self-cleaning solar panel that rolls a clear sheet over the cells; a Python classifier decides when to clean.</li>
-          <li><b>XRP Starter Web</b> — added drag-and-drop coding and a browser robot simulator to a beginner robotics platform.</li>
+          <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a> — lets AI assistants compare colleges and find scholarships.</li>
+          <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">AI Glasses ↗</a> — DIY AR glasses that pull up relevant notes while you talk. In progress.</li>
+          <li><b>replaycache</b> — lets AI web agents remember steps instead of re-planning them.</li>
+          <li><b>TinyLLM</b> — a small language model that tutors intro physics.</li>
+          <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a> — an AI agent that explores because it’s curious.</li>
+          <li><b>Battlecode 2026</b> — solo AI bot for a strategy-game competition.</li>
+          <li><b>SolarRollar</b> — a solar panel that cleans itself.</li>
+          <li><b>XRP Starter Web</b> — drag-and-drop coding and a robot simulator for beginners.</li>
         </ul>
       </div>
     </section>
@@ -278,9 +266,8 @@
             </div>
             <p class="card__role">Co-founder &amp; Co-captain</p>
             <p>
-              Represented <strong>Team USA</strong> at two WRO World Finals and three International Opens.
-              Built <b>TAPE</b>, a machine-learning tool that tunes the robot’s turns by running test turns and
-              measuring error from images; wrote the team’s route-recording and path-following software.
+              Represented <strong>Team USA</strong> at two world finals. Built a machine-learning tool that tunes
+              the robot’s turns on its own, and wrote its navigation software.
             </p>
           </article>
 
@@ -289,12 +276,10 @@
               <h3>FIRST Tech Challenge</h3>
               <span class="date">2024 – Present</span>
             </div>
-            <p class="card__role">Build &amp; Outreach Lead, 21229 Quality Control · Programmer, SounderBots (2024–25)</p>
+            <p class="card__role">Build &amp; Outreach Lead · Programmer</p>
             <p>
-              Programmed the robot’s Limelight camera to find and collect game pieces on its own, accurate to
-              about an inch at 4 feet. Built a browser simulator that runs the real detector and pursuit
-              controller against a synthetic camera — it caught a control bug before competition. Designing the
-              2026–27 robot’s rotating turret shooter in CAD.
+              Programmed the robot to spot and collect game pieces on its own, then built a simulator that caught
+              a bug before competition. Now designing a turret shooter.
             </p>
             <p class="links"><a href="https://21229qualitycontrol.github.io/limelight-simulator/" target="_blank" rel="noopener">Try the simulator ↗</a></p>
           </article>
@@ -304,10 +289,9 @@
               <h3>VEX V5 Robotics</h3>
               <span class="date">2023 – Present</span>
             </div>
-            <p class="card__role">Programmer, 917X · Founder &amp; Captain, 938U · Co-captain, 938F</p>
+            <p class="card__role">Programmer · Team Founder &amp; Captain</p>
             <p>
-              On 917X, wrote about a third of this season’s code, including the 60-second autonomous skills
-              routine and a data logger for diagnosing runs.
+              Wrote about a third of this season’s code, including the robot’s autonomous routine.
             </p>
           </article>
 
@@ -318,12 +302,10 @@
             </div>
             <p class="card__role">Software contributor</p>
             <p>
-              Wrote flight-replay and altitude-prediction software for the team’s rocket, including apexFlite,
-              which logs flights and recommends a launch mass to hit the target altitude.
+              Wrote software that predicts how high the rocket will fly and replays past flights.
             </p>
             <p class="links">
-              <a href="https://rocketpredictor.vercel.app" target="_blank" rel="noopener">apexFlite ↗</a>
-              <a href="https://github.com/SrijanCherupally/Airbrakes-V3" target="_blank" rel="noopener">Airbrakes V3 ↗</a>
+              <a href="https://rocketpredictor.vercel.app" target="_blank" rel="noopener">Altitude predictor ↗</a>
             </p>
           </article>
         </div>
@@ -342,8 +324,8 @@
           <div class="honor-card reveal">
             <h3>Academics, research &amp; hackathons</h3>
             <ul>
-              <li><b>Paper accepted</b><span>IEEE conference 2026 (MarketGPR)</span></li>
-              <li><b>Main Track Grand Champion</b><span>Frontier Cascadia Hackathon 2026 · $2,500 + $15,000 in cash &amp; awards</span></li>
+              <li><b>Paper accepted</b><span>IEEE conference 2026</span></li>
+              <li><b>Main Track Grand Champion</b><span>Frontier Cascadia Hackathon 2026 · $17,500</span></li>
               <li><b>AIME qualifier</b><span>2025</span></li>
               <li><b>Silver Division</b><span>USA Computing Olympiad</span></li>
               <li><b>Grand Honors</b><span>Johns Hopkins CTY Talent Search 2024</span></li>
@@ -354,7 +336,7 @@
             <h3>World Robot Olympiad</h3>
             <ul>
               <li><b>Team USA · World Finals</b><span>Türkiye 2024 · Singapore 2025</span></li>
-              <li><b>Team USA · International Open</b><span>Panama 2023, 2025 · Puerto Rico 2024 (2nd place)</span></li>
+              <li><b>Team USA · International Open</b><span>Panama · Puerto Rico (2nd place)</span></li>
               <li><b>1st place · US Open</b><span>2025 · 2nd in 2023 and 2024</span></li>
               <li><b>2nd place · US Nationals</b><span>2025</span></li>
             </ul>
@@ -365,8 +347,8 @@
             <ul>
               <li><b>Division Sustain Award · 4th in division</b><span>World Championship 2026</span></li>
               <li><b>Inspire Award, 2nd place</b><span>Washington State 2026</span></li>
-              <li><b>Connect Award</b><span>European Invitational, Netherlands 2025 · Washington State 2025</span></li>
-              <li><b>Inspire Award · Tournament finalist</b><span>Washington Semifinal 2024–25 (SounderBots)</span></li>
+              <li><b>Connect Award</b><span>European Invitational 2025 · Washington State 2025</span></li>
+              <li><b>Inspire Award · Tournament finalist</b><span>Washington Semifinal 2025</span></li>
             </ul>
           </div>
 
@@ -375,8 +357,8 @@
             <ul>
               <li><b>Division finalist</b><span>World Championship 2025</span></li>
               <li><b>Finalist</b><span>Washington State 2025</span></li>
-              <li><b>Create Award · Build Award</b><span>Washington State 2026 · 2024</span></li>
-              <li><b>Innovate Award · Build Award</b><span>Washington events 2025</span></li>
+              <li><b>Create Award · Build Award</b><span>Washington State</span></li>
+              <li><b>Innovate Award · Build Award</b><span>Washington 2025</span></li>
             </ul>
           </div>
         </div>
