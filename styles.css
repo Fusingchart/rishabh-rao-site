@@ -202,16 +202,13 @@ strong { font-weight: 600; }
 .robo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 
 /* HONORS */
-.honor-group + .honor-group { margin-top: 2.75rem; }
-.honor-group h3 { font-family: var(--mono); font-size: .8rem; font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-bottom: .6rem; }
-.honor-list li {
-  display: grid; grid-template-columns: 7.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: baseline;
-  padding: .75rem 0; border-top: 1px solid var(--border);
-}
-.honor-list li:last-child { border-bottom: 1px solid var(--border); }
-.honor-list .yr { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
-.honor-list b { font-weight: 600; }
-.honor-list .where { color: var(--muted); font-size: .93rem; }
+.honor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+.honor-card { padding: 1.5rem 1.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.honor-card h3 { font-family: var(--mono); font-size: .8rem; font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-bottom: .4rem; }
+.honor-card li { padding: .6rem 0; border-top: 1px solid var(--border); }
+.honor-card li:first-child { border-top: 0; }
+.honor-card b { display: block; font-weight: 600; }
+.honor-card span { display: block; color: var(--muted); font-size: .88rem; }
 
 /* ABOUT */
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
@@ -242,7 +239,7 @@ strong { font-weight: 600; }
   .about { grid-template-columns: 1fr; gap: 2.5rem; }
   .research { grid-template-columns: 1fr; gap: .75rem; }
   .research__meta { flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; }
-  .cards, .robo, .minis { grid-template-columns: 1fr; }
+  .cards, .robo, .minis, .honor-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 760px) {
   .nav__toggle {
@@ -262,6 +259,4 @@ strong { font-weight: 600; }
   .nav__links .nav__cta { text-align: center; margin-top: .5rem; }
   .metrics { grid-template-columns: 1fr 1fr; }
   .card__top, .robo__head { flex-direction: column; gap: .2rem; }
-  .honor-list li { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .2rem 1rem; }
-  .honor-list .where { grid-column: 2; }
 }
