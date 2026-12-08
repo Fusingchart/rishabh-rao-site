@@ -198,7 +198,7 @@ strong { font-weight: 600; }
 .robo__item {
   padding: 1.6rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
 }
-.robo__item:first-child { grid-column: 1 / -1; }
+.robo__item:first-child, .robo__item:nth-child(even):last-child { grid-column: 1 / -1; }
 .robo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
 
 /* HONORS */
