@@ -200,18 +200,26 @@ strong { font-weight: 600; }
 }
 .robo__item:first-child { grid-column: 1 / -1; }
 .robo__head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
-.awards { display: grid; gap: .35rem; margin-top: .5rem; }
-.awards li { font-size: .88rem; padding-left: 1.4rem; position: relative; }
-.awards li::before { content: "★"; position: absolute; left: 0; color: var(--gold); font-size: .8rem; top: .1rem; }
+
+/* HONORS */
+.honor-group + .honor-group { margin-top: 2.75rem; }
+.honor-group h3 { font-family: var(--mono); font-size: .8rem; font-weight: 500; letter-spacing: .04em; color: var(--accent); margin-bottom: .6rem; }
+.honor-list li {
+  display: grid; grid-template-columns: 7.5rem minmax(0, 1.1fr) minmax(0, 1fr); gap: 1.5rem; align-items: baseline;
+  padding: .75rem 0; border-top: 1px solid var(--border);
+}
+.honor-list li:last-child { border-bottom: 1px solid var(--border); }
+.honor-list .yr { font-family: var(--mono); font-size: .78rem; color: var(--muted); }
+.honor-list b { font-weight: 600; }
+.honor-list .where { color: var(--muted); font-size: .93rem; }
 
 /* ABOUT */
 .about { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
 .about__col h3 { font-family: var(--serif); font-size: 1.5rem; }
-.honors li { padding: .4rem 0; border-bottom: 1px solid var(--border); font-size: .93rem; }
 .about__col > h4:first-child { margin-top: 0; }
 
 /* CONTACT */
-.contact { text-align: center; }
+.contact { text-align: center; border-top: 1px solid var(--border); }
 .contact h2 { font-size: clamp(2.5rem, 6vw, 4rem); margin-bottom: 1rem; }
 .contact .lede { margin-inline: auto; }
 .contact .hero__actions { justify-content: center; }
@@ -236,7 +244,7 @@ strong { font-weight: 600; }
   .research__meta { flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; }
   .cards, .robo, .minis { grid-template-columns: 1fr; }
 }
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .nav__toggle {
     display: grid; gap: 5px; width: 40px; height: 40px; place-content: center;
     background: none; border: 0; cursor: pointer; padding: 0;
@@ -254,4 +262,6 @@ strong { font-weight: 600; }
   .nav__links .nav__cta { text-align: center; margin-top: .5rem; }
   .metrics { grid-template-columns: 1fr 1fr; }
   .card__top, .robo__head { flex-direction: column; gap: .2rem; }
+  .honor-list li { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .2rem 1rem; }
+  .honor-list .where { grid-column: 2; }
 }
