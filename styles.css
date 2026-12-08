@@ -241,7 +241,7 @@ strong { font-weight: 600; }
   .research__meta { flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; }
   .cards, .robo, .minis, .honor-grid { grid-template-columns: 1fr; }
 }
-@media (max-width: 760px) {
+@media (max-width: 680px) {
   .nav__toggle {
     display: grid; gap: 5px; width: 40px; height: 40px; place-content: center;
     background: none; border: 0; cursor: pointer; padding: 0;
