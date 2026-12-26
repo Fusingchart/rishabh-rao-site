@@ -2,415 +2,299 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <script>document.documentElement.classList.add("js")</script>
+  <script>
+    // Pick the view before first paint: the terminal, unless the URL points into the page view
+    // (#page, #research, …) or the visitor chose the page view last time.
+    (function () {
+      var hash = location.hash, saved = null;
+      try { saved = localStorage.getItem("view"); } catch (e) {}
+      var docLink = /\/|\.md$/.test(hash);
+      var pageLink = hash.length > 1 && !docLink;
+      document.documentElement.dataset.view = pageLink || (!docLink && saved === "page") ? "page" : "term";
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rishabh rao</title>
-  <meta name="description" content="Rishabh Rao — high school student researcher in AI for medicine, climate, and accessibility. Stanford AIMI, prediction-market forecasting, Reliefeelable, and competitive robotics.">
+  <meta name="description" content="Rishabh Rao — 10th grader who writes ML research code, robot software, and exhaustive searches. Explore it as a terminal or a plain page.">
   <link rel="canonical" href="https://rishrao.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rishrao.com/">
   <meta property="og:title" content="rishabh rao">
-  <meta property="og:description" content="Student researcher building AI for medicine, the environment, and accessibility.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230f766e'/><text x='50%' y='50%' text-anchor='middle' dominant-baseline='middle' font-family='Georgia,serif' font-size='32' fill='white'>rr</text></svg>">
+  <meta property="og:description" content="A terminal you can explore: research, projects, robotics, and two programs you can run.">
+  <meta name="theme-color" content="#0e1013">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230e1013'/><text x='12' y='42' font-family='monospace' font-size='30' fill='%232dd4bf'>&gt;_</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#page">Skip to page view</a>
 
-  <header class="nav" id="top">
-    <div class="nav__inner">
-      <a class="nav__brand" href="#top" aria-label="Rishabh Rao, home">RR</a>
-      <button class="nav__toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Toggle menu">
-        <span></span><span></span>
-      </button>
-      <nav id="nav-links" class="nav__links" aria-label="Primary">
-        <a href="#research">Research</a>
-        <a href="#projects">Projects</a>
-        <a href="#honors">Honors</a>
-        <a href="rishabh-rao-resume.pdf" target="_blank" rel="noopener" class="nav__cta">Resume</a>
-      </nav>
+  <!-- TERMINAL (shown by terminal.js; the page below is the content source and the no-JS fallback) -->
+  <div id="term" class="term">
+    <div class="term__window">
+      <div class="term__bar">
+        <span class="term__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="term__title" id="term-title">rishabh@rishrao: ~</span>
+        <button class="term__switch" type="button" data-switch-view="page">page view</button>
+      </div>
+      <div class="term__screen" id="screen">
+        <div id="out" class="term__out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+        <div class="term__line" id="line">
+          <label for="cmd" class="term__prompt" id="prompt"></label>
+          <input id="cmd" class="term__input" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command">
+        </div>
+      </div>
+      <div class="term__chips" aria-label="Quick commands">
+        <button type="button" data-cmd="ls">ls</button>
+        <button type="button" data-cmd="whoami">whoami</button>
+        <button type="button" data-cmd="wildfire">wildfire</button>
+        <button type="button" data-cmd="graceful">graceful</button>
+        <button type="button" data-cmd="help">help</button>
+      </div>
     </div>
-  </header>
+  </div>
 
-  <main id="main">
-    <!-- HERO -->
-    <section class="hero">
-      <div class="container hero__inner">
-        <div class="hero__text reveal">
-          <p class="eyebrow">Bellevue, WA · Interlake High School ’29</p>
-          <h1>Rishabh Rao</h1>
-          <div class="intro">
-            <p>hi, i’m rishabh. i’m in 10th grade.</p>
-            <p>we trained a model on 1.3 billion polymarket trades. <em>it beat the market.</em></p>
-            <p>i showed a published wildfire ai does no better than a coin flip in washington, <em>then built one that works.</em></p>
-            <p>i verified an open math conjecture for 1.3 million trees. <em>it held.</em></p>
-            <p>sometimes i build robots. <em>two of them went to world finals.</em></p>
-          </div>
-          <div class="hero__actions">
-            <a class="btn btn--primary" href="#research">See my work</a>
-            <a class="btn btn--ghost" href="https://github.com/Fusingchart" target="_blank" rel="noopener">GitHub ↗</a>
-            <a class="btn btn--ghost" href="mailto:rishabhvrao@gmail.com">Email</a>
-          </div>
-        </div>
+  <!-- PAGE VIEW -->
+  <main id="page" class="page">
+    <header class="page__head">
+      <div class="page__bar">
+        <span class="page__mark">rishabh rao</span>
+        <nav aria-label="Sections">
+          <a href="#research">Research</a>
+          <a href="#projects">Projects</a>
+          <a href="#robotics">Robotics</a>
+          <a href="#honors">Honors</a>
+          <a href="rishabh-rao-resume.pdf" target="_blank" rel="noopener">Resume</a>
+          <button type="button" class="page__switch" data-switch-view="term">&gt;_ terminal</button>
+        </nav>
       </div>
+      <p class="eyebrow">Bellevue, WA · Interlake High School ’29</p>
+      <h1>Rishabh Rao</h1>
+    </header>
+
+    <article class="doc doc--about" id="about" data-path="about.md" data-date="2026-12">
+      <h3>About</h3>
+      <p>Hi, I’m Rishabh. I’m in 10th grade at Interlake High School in Bellevue, WA (IB Diploma candidate, class of 2029).</p>
+      <ul class="bio">
+        <li>We trained a model on 1.3 billion Polymarket trades. <em>It beat the market.</em> <a class="go" href="#research-prediction-markets" data-cmd="cat ~/research/prediction-markets.md" aria-label="Prediction markets">→</a></li>
+        <li>I showed a published wildfire AI does no better than a coin flip in Washington, <em>then built one that works.</em> <a class="go" href="#research-wildfire" data-cmd="cat ~/research/wildfire.md" aria-label="Wildfire research">→</a></li>
+        <li>I verified an open math conjecture for 1.3 million trees. <em>It held.</em> <a class="go" href="#projects-graceful-tree" data-cmd="cat ~/projects/graceful-tree.md" aria-label="Graceful tree conjecture">→</a></li>
+        <li>Sometimes I build robots. <em>Two of them went to world finals.</em> <a class="go" href="#robotics" data-cmd="ls ~/robotics" aria-label="Robotics">→</a></li>
+      </ul>
+      <dl class="spec">
+        <dt>Languages</dt><dd>Python · C++ · C · Java · TypeScript · Swift</dd>
+        <dt>ML</dt><dd>PyTorch · scikit-learn · XGBoost · OpenCV · MediaPipe · U-Nets · deep ensembles · MC dropout</dd>
+        <dt>Tools</dt><dd>Git · React Native · Firebase · SwiftUI · CadQuery · 3D printing</dd>
+        <dt>Service</dt><dd>Volunteer SAT math tutor on Schoolhouse.world (2024 – present); designed and ran an SAT Bootcamp (Oct 2026)</dd>
+      </dl>
+    </article>
+
+    <section id="research" class="page__section">
+      <h2>Research</h2>
+
+      <article class="doc" id="research-stanford-aimi" data-path="research/stanford-aimi.md" data-date="2025-06">
+        <h3>Stanford AIMI: a heart model that knows when it’s unsure</h3>
+        <p class="meta">Student researcher · Stanford Center for AI in Medicine &amp; Imaging · Jun 2025 – present</p>
+        <p>Built a model that estimates how well a child’s heart pumps (ejection fraction) from ultrasound video, and says how sure it is.</p>
+        <h4>How</h4>
+        <p>A U-Net segments the heart in every frame, with a second head that predicts per-pixel variance; five of them train as a deep ensemble. Sending the 20% least-certain videos to a clinician cut mean error by 0.8–1.1 EF points at every level of simulated handheld-ultrasound degradation. Run zero-shot on 490 adult patients, the same uncertainty flagged poor-quality scans (AUROC 0.73).</p>
+        <p>I also added Monte Carlo dropout to VoxelMorph, an unsupervised cardiac motion-tracking network. It produced 10× fewer physically impossible (folded) deformations, and expert segmentations showed its uncertainty tracks heart motion, not error.</p>
+        <p class="stack">Python · PyTorch · U-Net · deep ensembles · MC dropout</p>
+        <p class="links"><span class="note">Manuscript in preparation</span> <a href="https://github.com/Fusingchart/FlowMorphUncertainty" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
+
+      <article class="doc" id="research-prediction-markets" data-path="research/prediction-markets.md" data-date="2026-06">
+        <h3>Prediction markets: beating the market price</h3>
+        <p class="meta">Co-author, 4-student team · Logit Labs · Jun 2026 – present</p>
+        <p>Can a model predict how events turn out better than the people betting on them? Ours can.</p>
+        <h4>How</h4>
+        <p>I built most of the pipeline: 1.3 billion Polymarket trades across 2.7 million contracts, evaluated walk-forward so no model ever trains on the future. Our XGBoost model forecast outcomes better than the market price itself (3.3% lower Brier score). Seven pretrained time-series foundation models did not.</p>
+        <h4>Papers</h4>
+        <ol class="pubs">
+          <li>L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar. “MarketGPR: Extracting Real-Time Geopolitical Risk from Prediction Markets.” <i>IEEE conference, accepted, to appear.</i> Turns market prices into a daily, country-level geopolitical-risk index that tracks the standard newspaper-based one.</li>
+          <li>L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar. “Learning to Forecast Event Outcomes from Prediction Market Time Series.” <i>AAAI 2027 Workshop on AI for Time Series, under review.</i></li>
+        </ol>
+        <p class="stack">Python · XGBoost · walk-forward evaluation</p>
+      </article>
+
+      <article class="doc" id="research-stream-health" data-path="research/stream-health.md" data-date="2026-08">
+        <h3>Stream health forecasts for Sno-King Watershed Council</h3>
+        <p class="meta">Student researcher · Aug 2026 – present</p>
+        <p>Pitched a local watershed council on forecasting its streams, then built the model.</p>
+        <h4>How</h4>
+        <p>The data is 11 years of volunteer monitoring: 5,600+ samples from 160+ sites. Random-forest and ridge-regression models forecast what the next visit will measure. On held-out recent visits they cut error versus baseline by 35% for water temperature (MAE 1.46 °C) and 22% for dissolved oxygen.</p>
+        <p class="stack">Python · scikit-learn · random forest · ridge regression</p>
+        <p class="links"><a href="https://github.com/Fusingchart/watershed_model" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
+
+      <article class="doc" id="research-wildfire" data-path="research/wildfire.md" data-date="2026-08">
+        <h3>Wildfire spread in Washington</h3>
+        <p class="meta">Independent research · Aug 2026 – present</p>
+        <p>A published wildfire AI trained on California fires does no better than a coin flip in Washington. I found out why, then built one that works.</p>
+        <h4>How</h4>
+        <p>WILDFIRE-FM scored a median AUROC of 0.48 across 301 Washington forecasts, because its output barely changes when its input does. So I built the data it was missing: a 2018–2025 Washington fire-progression dataset from VIIRS satellite detections, HRRR weather and LANDFIRE fuels that recovers 91% of NASA-mapped fires. A U-Net spread model trained on it beats the persistence baseline on newly burned area in 7 of 8 held-out seasons.</p>
+        <p class="stack">Python · PyTorch · U-Net · VIIRS · HRRR · LANDFIRE</p>
+        <p class="links"><button type="button" data-cmd="wildfire">run a toy version ▸</button> <a href="https://github.com/Fusingchart/wssef-wildfire" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
     </section>
 
-    <!-- RESEARCH -->
-    <section id="research" class="section">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="kicker">01 — Research &amp; Publications</p>
-          <h2>Research</h2>
-        </header>
+    <section id="projects" class="page__section">
+      <h2>Projects</h2>
 
-        <article class="research reveal">
-          <div class="research__meta">
-            <span class="date">Jun 2025 – Present</span>
-            <span class="role">Student Researcher</span>
-          </div>
-          <div class="research__body">
-            <h3>Stanford Center for AI in Medicine &amp; Imaging (AIMI)</h3>
-            <p>
-              Built an AI that measures heart function from children’s ultrasound videos and flags when its
-              own answer might be wrong. Passing those flagged cases to a doctor makes the whole system more accurate.
-            </p>
-            <p>
-              Also taught a heart-motion tracking model to report its own uncertainty, which cut physically
-              impossible results <strong>tenfold</strong>.
-            </p>
-            <ul class="tags"><li>Manuscript in preparation</li></ul>
-            <p class="links">
-              <a href="https://github.com/Fusingchart/FlowMorphUncertainty" target="_blank" rel="noopener">Code ↗</a>
-            </p>
-          </div>
-        </article>
+      <article class="doc" id="projects-reliefeelable" data-path="projects/reliefeelable.md" data-date="2024-01">
+        <h3>Reliefeelable</h3>
+        <p class="meta">Founder &amp; lead developer · 2024 – present</p>
+        <p>Turns paintings and photos into 3D-printed reliefs so blind and low-vision visitors can explore art by touch.</p>
+        <h4>How</h4>
+        <p>Monocular depth estimation (Intel DPT) gives the shape; Canny edge detection sharpens the outlines a finger needs to find; the combined height map is exported as an STL model and printed.</p>
+        <p>Exhibited at Bainbridge Island Museum of Art and Arts Lancaster. Covered by GeekWire and 425 Magazine.</p>
+        <p class="stack">Intel DPT · Canny edge detection · STL</p>
+        <p class="links"><a href="https://reliefeelable.com" target="_blank" rel="noopener">reliefeelable.com ↗</a></p>
+      </article>
 
-        <article class="research reveal">
-          <div class="research__meta">
-            <span class="date">Jun 2026 – Present</span>
-            <span class="role">Co-author · Logit Labs</span>
-          </div>
-          <div class="research__body">
-            <h3>Prediction-Market Forecasting</h3>
-            <p>
-              Built most of the data and modeling pipeline across <strong>1.3 billion</strong> Polymarket trades.
-              Our models predict how events turn out better than the market price does.
-            </p>
-            <ol class="pubs">
-              <li>
-                <span class="pub__authors">L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar.</span>
-                <span class="pub__title">“Learning to Forecast Event Outcomes from Prediction Market Time Series.”</span>
-                <span class="pub__venue">Submitted to the AAAI 2027 Workshop on AI for Time Series</span>
-                <span class="badge badge--review">Under review</span>
-              </li>
-              <li>
-                <span class="pub__authors">L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar.</span>
-                <span class="pub__title">“MarketGPR: Extracting Real-Time Geopolitical Risk from Prediction Markets.”</span>
-                <span class="pub__venue">IEEE conference</span>
-                <span class="badge badge--accepted">Accepted · to appear</span>
-              </li>
-            </ol>
-          </div>
-        </article>
+      <article class="doc" id="projects-gaize" data-path="projects/gaize.md" data-date="2026-09">
+        <h3>Gaize</h3>
+        <p class="meta">Developer, team of 4 · Frontier Cascadia Hackathon · Sep 2026 · <b>Main Track Grand Champion, $17,500</b></p>
+        <p>Control a Mac with your eyes and a webcam. Built for people who can’t use a mouse.</p>
+        <h4>My part</h4>
+        <p>The native control layer: gaze-to-cursor mapping, blink and wink clicks, drag, and an on-screen keyboard. LLM sentence completion cut a test sentence from 37 selections to 12.</p>
+        <p class="stack">Python · MediaPipe · PyObjC</p>
+        <p class="links"><a href="https://github.com/maloocas/Gaize" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
 
-        <article class="research reveal">
-          <div class="research__meta">
-            <span class="date">Aug 2026 – Present</span>
-            <span class="role">For Sno-King Watershed Council</span>
-          </div>
-          <div class="research__body">
-            <h3>Forecasting Stream Health</h3>
-            <p>
-              Pitched a local watershed council on forecasting its streams, then built the model from 11 years
-              of volunteer data across 100+ sites.
-            </p>
-            <div class="metrics">
-              <div><strong>35%</strong><span>better water-temperature forecasts</span></div>
-              <div><strong>22%</strong><span>better oxygen forecasts</span></div>
-            </div>
-            <p class="links">
-              <a href="https://github.com/Fusingchart/watershed_model" target="_blank" rel="noopener">Code ↗</a>
-            </p>
-          </div>
-        </article>
+      <article class="doc" id="projects-streamwatch" data-path="projects/streamwatch.md" data-date="2026-06">
+        <h3>StreamWatch</h3>
+        <p class="meta">Solo developer · Congressional App Challenge 2026 · Jun – Oct 2026</p>
+        <p>Photograph a polluted stream; the app identifies the pollution and reports it to the agency responsible.</p>
+        <h4>How</h4>
+        <p>A vision model sorts the photo into six pollution categories, the app routes a structured report to the right agency, and swim-safety ratings come from EPA and King County data. Shaped with feedback from Sno-King Watershed Council, Puget Soundkeeper, Adopt A Stream Foundation and WA Ecology; demoed at StreamFest 2026, where Sno-King offered to share it with its volunteer stream monitors.</p>
+        <p class="stack">React Native · TypeScript · Firebase</p>
+        <p class="links"><a href="https://github.com/Fusingchart/StreamWatch" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
 
-        <article class="research reveal">
-          <div class="research__meta">
-            <span class="date">Aug 2026 – Present</span>
-            <span class="role">Independent</span>
-          </div>
-          <div class="research__body">
-            <h3>Wildfire Spread Prediction in Washington</h3>
-            <p>
-              Showed that a published wildfire AI trained on California fires does no better than a coin flip in
-              Washington, figured out why, and built a model that works here.
-            </p>
-            <p class="links">
-              <a href="https://github.com/Fusingchart/wssef-wildfire" target="_blank" rel="noopener">Code ↗</a>
-            </p>
-          </div>
-        </article>
-      </div>
-    </section>
+      <article class="doc" id="projects-graceful-tree" data-path="projects/graceful-tree.md" data-date="2026-08">
+        <h3>Graceful tree conjecture</h3>
+        <p class="meta">Independent math project · Aug 2026</p>
+        <p>The conjecture: every tree with n vertices can be numbered 0 to n−1 so that the differences across its edges are all different. It has been open since the 1960s.</p>
+        <h4>How</h4>
+        <p>An exhaustive search in C over all 1,346,023 trees with up to 20 vertices. Every one was graceful. I also defined a new “run” statistic on graceful labelings and proved its exact value for every comet tree.</p>
+        <p class="stack">C · exhaustive search</p>
+        <p class="links"><button type="button" data-cmd="graceful 14">run the search on a random tree ▸</button></p>
+      </article>
 
-    <!-- PROJECTS -->
-    <section id="projects" class="section section--alt">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="kicker">02 — Projects</p>
-          <h2>Things I’ve built</h2>
-        </header>
+      <article class="doc" id="projects-ftc-visionstack" data-path="projects/ftc-visionstack.md" data-date="2026-11">
+        <h3>FTC VisionStack</h3>
+        <p class="meta">Open-source course · FTC Team 21229 Quality Control · Nov 2026</p>
+        <p>A free computer-vision course for robotics teams: 48 lessons from camera geometry to autonomous integration, Java examples for the FTC SDK, and interactive labs.</p>
+        <p class="stack">JavaScript · Java · FTC SDK</p>
+        <p class="links"><a href="https://fusingchart.github.io/ftc-visionstack/" target="_blank" rel="noopener">website ↗</a> <a href="https://github.com/Fusingchart/ftc-visionstack" target="_blank" rel="noopener">code ↗</a></p>
+      </article>
 
-        <div class="cards">
-          <article class="card card--feature reveal">
-            <div class="card__top">
-              <h3>Reliefeelable</h3>
-              <span class="date">2024 – Present</span>
-            </div>
-            <p class="card__role">Founder &amp; Lead Developer</p>
-            <p>
-              Turns paintings and photos into 3D-printed tactile models using AI depth estimation, so blind
-              and low-vision visitors can explore art by touch.
-            </p>
-            <p class="card__note">Exhibited at Bainbridge Island Museum of Art and Arts Lancaster · Covered by GeekWire and 425 Magazine</p>
-            <p class="links"><a href="https://reliefeelable.com" target="_blank" rel="noopener">reliefeelable.com ↗</a></p>
-          </article>
-
-          <article class="card reveal">
-            <div class="card__top">
-              <h3>Gaize</h3>
-              <span class="date">Sep 2026</span>
-            </div>
-            <p class="card__role"><span class="win">🏆 Grand Champion</span>, Frontier Cascadia Hackathon</p>
-            <p>
-              Control a Mac with just your eyes and a webcam: look to move, blink to click. Built for people who
-              can’t use a mouse. I built the control layer on a team of four.
-            </p>
-            <p class="card__note">Won $17,500 in cash and awards.</p>
-            <p class="links"><a href="https://github.com/maloocas/Gaize" target="_blank" rel="noopener">Code ↗</a></p>
-          </article>
-
-          <article class="card reveal">
-            <div class="card__top">
-              <h3>StreamWatch</h3>
-              <span class="date">Jun – Oct 2026</span>
-            </div>
-            <p class="card__role">Congressional App Challenge 2026</p>
-            <p>
-              Photograph a polluted stream and AI identifies the problem and reports it to the right agency.
-              It also tells you which beaches are safe for swimming.
-            </p>
-            <p class="card__note">Built with feedback from local watershed groups and WA Ecology.</p>
-            <p class="links"><a href="https://github.com/Fusingchart/StreamWatch" target="_blank" rel="noopener">Code ↗</a></p>
-          </article>
-
-          <article class="card reveal">
-            <div class="card__top">
-              <h3>FTC VisionStack</h3>
-              <span class="date">Nov 2026</span>
-            </div>
-            <p class="card__role">Open-source course · FTC Team Quality Control</p>
-            <p>
-              A free computer-vision course for robotics teams, from camera basics to fully autonomous robots:
-              48 lessons plus interactive labs.
-            </p>
-            <p class="links">
-              <a href="https://fusingchart.github.io/ftc-visionstack/" target="_blank" rel="noopener">Website ↗</a>
-              <a href="https://github.com/Fusingchart/ftc-visionstack" target="_blank" rel="noopener">Code ↗</a>
-            </p>
-          </article>
-
-          <article class="card reveal">
-            <div class="card__top">
-              <h3>Graceful Tree Conjecture</h3>
-              <span class="date">Aug 2026</span>
-            </div>
-            <p class="card__role">Independent math project</p>
-            <p>
-              Checked an open graph-theory conjecture against all <strong>1.3 million trees</strong> up to
-              20 vertices. It held. Also proved a related result.
-            </p>
-          </article>
-        </div>
-
-        <h3 class="subhead reveal">More projects</h3>
-        <ul class="minis reveal">
-          <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a> — lets AI assistants compare colleges and find scholarships.</li>
-          <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">AI Glasses ↗</a> — DIY AR glasses that pull up relevant notes while you talk. In progress.</li>
-          <li><b>replaycache</b> — lets AI web agents remember steps instead of re-planning them.</li>
-          <li><b>TinyLLM</b> — a small language model that tutors intro physics.</li>
-          <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a> — an AI agent that explores because it’s curious.</li>
-          <li><b>Battlecode 2026</b> — solo AI bot for a strategy-game competition.</li>
-          <li><b>SolarRollar</b> — a solar panel that cleans itself.</li>
-          <li><b>XRP Starter Web</b> — drag-and-drop coding and a robot simulator for beginners.</li>
+      <article class="doc" id="projects-more" data-path="projects/more.md" data-date="2026-12">
+        <h3>More</h3>
+        <ul class="more">
+          <li><b>replaycache</b> — an action cache that lets web-browsing AI agents replay steps they already worked out instead of re-planning. Measured how fast pages change across 186 sites from Wayback Machine snapshots.</li>
+          <li><b>Battlecode 2026</b> — solo C++ bot for the real-time strategy AI competition, tuned with self-play tournaments; ladder rating rose from 1465 to 1542.</li>
+          <li><b>TinyLLM</b> — a small language model trained to tutor students on introductory physics.</li>
+          <li><b>XRP Starter Web</b> — added a Blockly visual-coding mode and an in-browser physics simulator to the XRP robot’s web IDE.</li>
+          <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a> — MCP server that lets AI assistants compare colleges and find scholarships from Department of Education and Labor data.</li>
+          <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">ai-glasses ↗</a> — DIY AR glasses that pull up relevant notes while you talk. In progress.</li>
+          <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a> — a reinforcement-learning agent driven by curiosity, with exploration heatmaps.</li>
+          <li><b>SolarRollar</b> — a solar panel that rolls a clear sheet over its cells to clean itself; a Python classifier decides when.</li>
         </ul>
-      </div>
+      </article>
     </section>
 
-    <!-- ROBOTICS -->
-    <section id="robotics" class="section">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="kicker">03 — Competitive Robotics</p>
-          <h2>Robotics</h2>
-        </header>
+    <section id="robotics" class="page__section">
+      <h2>Robotics</h2>
 
-        <div class="robo">
-          <article class="robo__item reveal">
-            <div class="robo__head">
-              <h3>World Robot Olympiad · Team Mission Possible</h3>
-              <span class="date">2023 – Present</span>
-            </div>
-            <p class="card__role">Co-founder &amp; Co-captain</p>
-            <p>
-              Represented <strong>Team USA</strong> at two world finals. Built a machine-learning tool that tunes
-              the robot’s turns on its own, and wrote its navigation software.
-            </p>
-          </article>
+      <article class="doc" id="robotics-wro" data-path="robotics/wro.md" data-date="2023-01">
+        <h3>World Robot Olympiad · Team Mission Possible</h3>
+        <p class="meta">Co-founder &amp; co-captain · 2023 – present</p>
+        <p>Represented Team USA at the World Finals in Türkiye (2024) and Singapore (2025).</p>
+        <h4>Code</h4>
+        <p>Built TAPE, an ML tuner for turn-controller gains that makes its own training data: it runs test turns and measures each turn’s error with image processing. Wrote a pure-pursuit path follower with IMU-fused odometry, and a route recorder.</p>
+        <p class="stack">image processing · pure pursuit · IMU-fused odometry</p>
+      </article>
 
-          <article class="robo__item reveal">
-            <div class="robo__head">
-              <h3>FIRST Tech Challenge</h3>
-              <span class="date">2024 – Present</span>
-            </div>
-            <p class="card__role">Build &amp; Outreach Lead · Programmer</p>
-            <p>
-              Programmed the robot to spot and collect game pieces on its own, then built a simulator that caught
-              a bug before competition. Now designing a turret shooter.
-            </p>
-            <p class="links"><a href="https://21229qualitycontrol.github.io/limelight-simulator/" target="_blank" rel="noopener">Try the simulator ↗</a></p>
-          </article>
+      <article class="doc" id="robotics-ftc" data-path="robotics/ftc.md" data-date="2024-09">
+        <h3>FIRST Tech Challenge</h3>
+        <p class="meta">Build &amp; outreach lead, 21229 Quality Control · programmer, SounderBots (2024–25) · 2024 – present</p>
+        <p>Taught the robot to find and pick up balls on its own.</p>
+        <h4>Code</h4>
+        <p>An OpenCV pipeline on a Limelight camera at 83 fps that separates touching balls and ranges a target at 48 in to within an inch. A browser simulator of the camera and pursuit controller reproduced a stall that left the robot 11 in short of the ball; the fix brought it within 2 in. Now designing the 2026–27 turret in parametric CAD (CadQuery): a servo-driven ring gear with scripted collision and gear-mesh checks.</p>
+        <p class="stack">Java · Python · OpenCV · CadQuery</p>
+        <p class="links"><a href="https://21229qualitycontrol.github.io/limelight-simulator/" target="_blank" rel="noopener">try the simulator ↗</a></p>
+      </article>
 
-          <article class="robo__item reveal">
-            <div class="robo__head">
-              <h3>VEX V5 Robotics</h3>
-              <span class="date">2023 – Present</span>
-            </div>
-            <p class="card__role">Programmer · Team Founder &amp; Captain</p>
-            <p>
-              Wrote about a third of this season’s code, including the robot’s autonomous routine.
-            </p>
-          </article>
-
-          <article class="robo__item reveal">
-            <div class="robo__head">
-              <h3>American Rocketry Challenge (TARC)</h3>
-              <span class="date">2026 – Present</span>
-            </div>
-            <p class="card__role">Software contributor</p>
-            <p>
-              Wrote software that predicts how high the rocket will fly and replays past flights.
-            </p>
-            <p class="links">
-              <a href="https://rocketpredictor.vercel.app" target="_blank" rel="noopener">Altitude predictor ↗</a>
-            </p>
-          </article>
-        </div>
-      </div>
+      <article class="doc" id="robotics-vex" data-path="robotics/vex.md" data-date="2023-09">
+        <h3>VEX V5 Robotics</h3>
+        <p class="meta">Programmer, 917X (2026–27) · founder &amp; captain, 938U · co-captain, 938F · 2023 – present</p>
+        <p>Knowing where the robot is on the field, from sensors that each lie a little.</p>
+        <h4>Code</h4>
+        <p>Built the lift’s finite-state machine and co-developed state estimation that fuses double-integrated IMU acceleration with wheel odometry and ray-casting localization off distance sensors. Wrote SD-card telemetry, 40 channels every 10 ms, with an offline analysis dashboard.</p>
+        <p class="stack">C++ · state estimation · telemetry</p>
+      </article>
     </section>
 
-    <!-- HONORS -->
-    <section id="honors" class="section section--alt">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="kicker">04 — Honors &amp; Awards</p>
-          <h2>Honors</h2>
-        </header>
-
-        <div class="honor-grid">
-          <div class="honor-card reveal">
-            <h3>Academics, research &amp; hackathons</h3>
-            <ul>
-              <li><b>Paper accepted</b><span>IEEE conference 2026</span></li>
-              <li><b>Main Track Grand Champion</b><span>Frontier Cascadia Hackathon 2026 · $17,500</span></li>
-              <li><b>AIME qualifier</b><span>2025</span></li>
-              <li><b>Silver Division</b><span>USA Computing Olympiad</span></li>
-              <li><b>Grand Honors</b><span>Johns Hopkins CTY Talent Search 2024</span></li>
-            </ul>
-          </div>
-
-          <div class="honor-card reveal">
-            <h3>World Robot Olympiad</h3>
-            <ul>
-              <li><b>Team USA · World Finals</b><span>Türkiye 2024 · Singapore 2025</span></li>
-              <li><b>Team USA · International Open</b><span>Panama · Puerto Rico (2nd place)</span></li>
-              <li><b>1st place · US Open</b><span>2025 · 2nd in 2023 and 2024</span></li>
-              <li><b>2nd place · US Nationals</b><span>2025</span></li>
-            </ul>
-          </div>
-
-          <div class="honor-card reveal">
-            <h3>FIRST Tech Challenge</h3>
-            <ul>
-              <li><b>Division Sustain Award · 4th in division</b><span>World Championship 2026</span></li>
-              <li><b>Inspire Award, 2nd place</b><span>Washington State 2026</span></li>
-              <li><b>Connect Award</b><span>European Invitational 2025 · Washington State 2025</span></li>
-              <li><b>Inspire Award · Tournament finalist</b><span>Washington Semifinal 2025</span></li>
-            </ul>
-          </div>
-
-          <div class="honor-card reveal">
-            <h3>VEX V5 Robotics</h3>
-            <ul>
-              <li><b>Division finalist</b><span>World Championship 2025</span></li>
-              <li><b>Finalist</b><span>Washington State 2025</span></li>
-              <li><b>Create Award · Build Award</b><span>Washington State</span></li>
-              <li><b>Innovate Award · Build Award</b><span>Washington 2025</span></li>
-            </ul>
-          </div>
-        </div>
-      </div>
+    <section id="honors" class="page__section">
+      <h2>Honors</h2>
+      <article class="doc" id="honors-all" data-path="honors.md" data-date="2026-12">
+        <h3>Honors</h3>
+        <h4>Academics, research &amp; hackathons</h4>
+        <ul class="honors">
+          <li><b>Paper accepted</b> — IEEE conference, 2026</li>
+          <li><b>Main Track Grand Champion</b> — Frontier Cascadia Hackathon, 2026 · $17,500</li>
+          <li><b>AIME qualifier</b> — 2025</li>
+          <li><b>Silver Division</b> — USA Computing Olympiad</li>
+          <li><b>Grand Honors</b> — Johns Hopkins CTY Talent Search, 2024</li>
+        </ul>
+        <h4>World Robot Olympiad</h4>
+        <ul class="honors">
+          <li><b>Team USA · World Finals</b> — Türkiye 2024 · Singapore 2025</li>
+          <li><b>Team USA · International Open</b> — Panama 2023, 2025 · Puerto Rico 2024 (2nd place)</li>
+          <li><b>1st place · US Open</b> — 2025 (2nd in 2023 and 2024)</li>
+          <li><b>2nd place · US Nationals</b> — 2025</li>
+        </ul>
+        <h4>FIRST Tech Challenge</h4>
+        <ul class="honors">
+          <li><b>Division Sustain Award · 4th in division</b> — World Championship 2026</li>
+          <li><b>Inspire Award, 2nd place</b> — Washington State 2026</li>
+          <li><b>Connect Award</b> — European Invitational 2025 · Washington State 2025</li>
+          <li><b>Inspire Award · tournament finalist</b> — Washington Semifinal 2025</li>
+        </ul>
+        <h4>VEX V5 Robotics</h4>
+        <ul class="honors">
+          <li><b>Division finalist</b> — World Championship 2025</li>
+          <li><b>Finalist</b> — Washington State 2025</li>
+          <li><b>Create Award · Build Award</b> — Washington State</li>
+          <li><b>Innovate Award · Build Award</b> — Washington 2025</li>
+        </ul>
+      </article>
     </section>
 
-    <!-- ABOUT -->
-    <section id="about" class="section">
-      <div class="container">
-        <header class="section__head reveal">
-          <p class="kicker">05 — About</p>
-          <h2>About</h2>
-        </header>
-
-        <div class="about">
-          <div class="about__col reveal">
-            <h3>Interlake High School</h3>
-            <p class="card__role">Bellevue, WA · Class of 2029</p>
-          </div>
-
-          <div class="about__col reveal">
-            <h4>Service</h4>
-            <p>Volunteer SAT math tutor on Schoolhouse.world (2024 – present); designed and ran an SAT Bootcamp (Oct 2026).</p>
-            <p class="links"><a href="rishabh-rao-resume.pdf" target="_blank" rel="noopener">Full resume (PDF) ↗</a></p>
-          </div>
-        </div>
-      </div>
+    <section id="contact-section" class="page__section">
+      <h2>Contact</h2>
+      <article class="doc" id="contact" data-path="contact.md" data-date="2026-12">
+        <h3>Contact</h3>
+        <ul class="kv">
+          <li><span>email</span> <a id="email-link" href="mailto:rishabhvrao@gmail.com">rishabhvrao@gmail.com</a></li>
+          <li><span>github</span> <a href="https://github.com/Fusingchart" target="_blank" rel="noopener">github.com/Fusingchart</a></li>
+          <li><span>resume</span> <a href="rishabh-rao-resume.pdf" data-file="resume.pdf" data-date="2026-12" target="_blank" rel="noopener">resume.pdf</a></li>
+          <li><span>source</span> <a id="source-link" href="https://github.com/Fusingchart/rishabh-rao-site" target="_blank" rel="noopener">this site’s code</a></li>
+        </ul>
+      </article>
     </section>
 
-    <!-- CONTACT -->
-    <section id="contact" class="section contact">
-      <div class="container reveal">
-        <p class="kicker">06 — Contact</p>
-        <h2>Let’s talk.</h2>
-        <p class="lede">Interested in research collaborations, robotics, or Reliefeelable? I’d love to hear from you.</p>
-        <div class="hero__actions">
-          <a class="btn btn--primary" href="mailto:rishabhvrao@gmail.com">Email me</a>
-          <a class="btn btn--ghost" href="https://github.com/Fusingchart" target="_blank" rel="noopener">GitHub ↗</a>
-          <a class="btn btn--ghost" href="rishabh-rao-resume.pdf" target="_blank" rel="noopener">Resume ↗</a>
-          <a class="btn btn--ghost" href="https://reliefeelable.com" target="_blank" rel="noopener">Reliefeelable ↗</a>
-        </div>
-      </div>
-    </section>
+    <footer class="page__foot">
+      <span>© 2026 Rishabh Rao</span>
+      <button type="button" class="page__switch" data-switch-view="term">&gt;_ open the terminal</button>
+    </footer>
   </main>
 
-  <footer class="footer">
-    <div class="container footer__inner">
-      <span>© <span id="year">2026</span> Rishabh Rao</span>
-      <a href="#top">Back to top ↑</a>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
+  <script src="demos.js"></script>
+  <script src="terminal.js"></script>
 </body>
 </html>
