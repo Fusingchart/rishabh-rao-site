@@ -11,57 +11,93 @@
   <meta property="og:url" content="https://rishrao.com/">
   <meta property="og:title" content="rishabh rao">
   <meta property="og:description" content="Research, projects, and robotics, laid out like a code editor, with two programs you can run.">
-  <meta name="theme-color" content="#0b0c0f">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230b0c0f'/><text x='12' y='42' font-family='monospace' font-size='30' fill='%232dd4bf'>&gt;_</text></svg>">
+  <meta name="theme-color" content="#181818">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23181818'/><text x='12' y='42' font-family='monospace' font-size='30' fill='%230078d4'>&gt;_</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- VS Code's own icon font, codicons (CC BY 4.0, github.com/microsoft/vscode-codicons) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@vscode/codicons@0.0.36/dist/codicon.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#editor">Skip to content</a>
 
-  <!-- The editor layout. ide.js fills it from the articles in #content below. -->
-  <div class="ide" id="ide">
-    <header class="topbar">
-      <button type="button" class="topbar__files" id="files-toggle" aria-controls="explorer" aria-expanded="false">files</button>
-      <a class="topbar__name" href="#about.md">Rishabh Rao</a>
-      <span class="topbar__role">ML research · robotics · math</span>
-      <nav class="topbar__links" aria-label="Elsewhere">
-        <a href="rishabh-rao-resume.pdf" target="_blank" rel="noopener">resume ↗</a>
-        <a href="https://github.com/Fusingchart" target="_blank" rel="noopener">github ↗</a>
-        <a href="#contact.md">contact</a>
+  <!-- The workbench. ide.js fills it from the articles in #content below. -->
+  <div class="vsc" id="app">
+    <header class="titlebar">
+      <button type="button" class="titlebar__menu" id="drawer-toggle" aria-controls="sidebar" aria-expanded="false" title="Files"><i class="codicon codicon-menu" aria-hidden="true"></i></button>
+      <a class="titlebar__name" href="#about.md">Rishabh Rao</a>
+      <button type="button" class="command-center" id="command-center" title="Search files (⌘P) · run commands (⇧⌘P)">
+        <i class="codicon codicon-search" aria-hidden="true"></i><span>rishabh-rao</span><kbd id="quick-open-key">⌘P</kbd>
+      </button>
+      <nav class="titlebar__links" aria-label="Elsewhere">
+        <a href="rishabh-rao-resume.pdf" target="_blank" rel="noopener">Resume</a>
+        <a href="https://github.com/Fusingchart" target="_blank" rel="noopener"><i class="codicon codicon-github" aria-hidden="true"></i> GitHub</a>
       </nav>
     </header>
 
-    <nav class="explorer" id="explorer" aria-label="Files">
-      <p class="explorer__label">explorer</p>
-      <ul class="tree" id="tree"></ul>
+    <nav class="activitybar" aria-label="Views">
+      <button type="button" data-view="explorer" title="Explorer (⇧⌘E)" aria-pressed="true"><i class="codicon codicon-files" aria-hidden="true"></i><span class="sr">Explorer</span></button>
+      <button type="button" data-view="search" title="Search (⇧⌘F)" aria-pressed="false"><i class="codicon codicon-search" aria-hidden="true"></i><span class="sr">Search</span></button>
+      <button type="button" data-view="run" title="Run and Debug (⇧⌘D)" aria-pressed="false"><i class="codicon codicon-debug-alt" aria-hidden="true"></i><span class="sr">Run and Debug</span></button>
+      <button type="button" data-view="scm" title="Source Control (⇧⌘G)" aria-pressed="false"><i class="codicon codicon-source-control" aria-hidden="true"></i><span class="sr">Source Control</span></button>
+      <a class="activitybar__bottom" href="#contact.md" title="Contact"><i class="codicon codicon-account" aria-hidden="true"></i><span class="sr">Contact</span></a>
     </nav>
+
+    <aside class="sidebar" id="sidebar" aria-label="Side bar">
+      <section class="pane" data-pane="explorer">
+        <h2 class="pane__title">Explorer</h2>
+        <button type="button" class="section-head" aria-expanded="true" aria-controls="tree"><i class="codicon codicon-chevron-down" aria-hidden="true"></i>rishabh-rao</button>
+        <ul class="tree" id="tree"></ul>
+        <button type="button" class="section-head section-head--outline" aria-expanded="true" aria-controls="outline"><i class="codicon codicon-chevron-down" aria-hidden="true"></i>Outline</button>
+        <ul class="outline" id="outline"></ul>
+      </section>
+      <section class="pane" data-pane="search" hidden>
+        <h2 class="pane__title">Search</h2>
+        <div class="pane__body">
+          <input class="field" id="search-input" type="search" placeholder="Search" aria-label="Search all files" autocomplete="off" spellcheck="false">
+          <p class="search-summary" id="search-summary"></p>
+          <div id="search-results"></div>
+        </div>
+      </section>
+      <section class="pane" data-pane="run" hidden>
+        <h2 class="pane__title">Run and Debug</h2>
+        <div class="pane__body" id="run-list"></div>
+      </section>
+      <section class="pane" data-pane="scm" hidden>
+        <h2 class="pane__title">Source Control <button type="button" class="pane__action" id="scm-refresh" title="Refresh"><i class="codicon codicon-refresh" aria-hidden="true"></i></button></h2>
+        <div class="pane__body" id="scm"></div>
+      </section>
+    </aside>
     <div class="scrim" id="scrim" hidden></div>
 
-    <main class="workbench">
-      <div class="tabbar"><span class="tab" id="tab">about.md</span></div>
-      <div class="editor" id="editor" tabindex="-1">
-        <nav class="crumbs" id="crumbs" aria-label="Path"></nav>
-        <div id="doc"></div>
-        <nav class="pager" id="pager" aria-label="Next and previous file"></nav>
+    <main class="main" id="main">
+      <div class="editor-head">
+        <div class="tabs" id="tabs" role="tablist" aria-label="Open editors"></div>
+        <div class="editor-actions" id="editor-actions"></div>
       </div>
+      <nav class="breadcrumbs" id="crumbs" aria-label="Path"></nav>
+      <div class="editor" id="editor" tabindex="-1"><div id="doc"></div></div>
 
-      <section class="panel" id="panel" aria-label="Terminal">
+      <section class="panel" id="panel" aria-label="Panel">
         <div class="panel__resize" id="panel-resize" aria-hidden="true"></div>
-        <div class="panel__bar">
-          <button type="button" class="panel__title" id="panel-toggle" aria-expanded="true" aria-controls="screen">terminal</button>
-          <span class="panel__hints">try
-            <button type="button" data-run="wildfire">wildfire</button>
-            <button type="button" data-run="graceful 16">graceful 16</button>
-            <button type="button" data-run="grep pytorch">grep pytorch</button>
-            <button type="button" data-run="activity">activity</button>
-            <button type="button" data-run="help">help</button>
-          </span>
-          <button type="button" class="panel__icon" id="panel-clear" title="Clear (ctrl+l)">clear</button>
+        <div class="panel__head">
+          <div class="panel__tabs" role="tablist">
+            <button type="button" role="tab" data-panel-tab="problems" aria-selected="false">Problems</button>
+            <button type="button" role="tab" data-panel-tab="terminal" aria-selected="true">Terminal</button>
+          </div>
+          <div class="panel__actions">
+            <span class="panel__shell"><i class="codicon codicon-terminal" aria-hidden="true"></i> zsh</span>
+            <button type="button" id="panel-clear" title="Clear Terminal (⌃L)"><i class="codicon codicon-trash" aria-hidden="true"></i></button>
+            <button type="button" id="panel-max" title="Maximize Panel Size"><i class="codicon codicon-chevron-up" aria-hidden="true"></i></button>
+            <button type="button" id="panel-close" title="Hide Panel (⌃`)"><i class="codicon codicon-close" aria-hidden="true"></i></button>
+          </div>
         </div>
-        <div class="panel__screen" id="screen">
+        <div class="panel__body" data-panel-body="problems" hidden>
+          <p class="problems">No problems have been detected in the workspace.</p>
+        </div>
+        <div class="panel__body panel__screen" data-panel-body="terminal" id="screen">
           <div id="out" class="out" role="log" aria-live="polite" aria-label="Terminal output"></div>
           <div class="cmdline" id="line">
             <label for="cmd" class="cmdline__prompt" id="prompt"></label>
@@ -70,6 +106,24 @@
         </div>
       </section>
     </main>
+
+    <footer class="statusbar">
+      <span class="status status--remote" title="rishrao.com"><i class="codicon codicon-remote" aria-hidden="true"></i></span>
+      <a class="status" href="https://github.com/Fusingchart/rishabh-rao-site" target="_blank" rel="noopener" title="This site's repository"><i class="codicon codicon-git-branch" aria-hidden="true"></i> main</a>
+      <button type="button" class="status" id="status-problems" title="No problems"><i class="codicon codicon-error" aria-hidden="true"></i> 0 <i class="codicon codicon-warning" aria-hidden="true"></i> 0</button>
+      <span class="status status--right status--wide">Spaces: 2</span>
+      <span class="status status--wide">UTF-8</span>
+      <span class="status status--wide">LF</span>
+      <span class="status" id="status-lang"></span>
+      <span class="status"><i class="codicon codicon-bell" aria-hidden="true"></i></span>
+    </footer>
+  </div>
+
+  <div class="palette" id="palette" hidden>
+    <div class="palette__box" role="dialog" aria-label="Quick open">
+      <input class="palette__input" id="palette-input" type="text" autocomplete="off" spellcheck="false" aria-label="Search files, or type > for commands" aria-controls="palette-list">
+      <ul class="palette__list" id="palette-list" role="listbox"></ul>
+    </div>
   </div>
 
   <!-- CONTENT: the files the editor opens, and the whole site for visitors without JavaScript. -->
@@ -93,7 +147,7 @@
       </dl>
       <h4>Service</h4>
       <p>Volunteer SAT math tutor on Schoolhouse.world (2024 – present); designed and ran an SAT Bootcamp (Oct 2026).</p>
-      <p class="tip">Every project is a file on the left. The terminal below runs real commands and two programs.</p>
+      <p class="tip">Every project is a file in the explorer; ⌘P (Ctrl+P) finds one by name. The terminal below runs real commands, and Run and Debug has two programs.</p>
     </article>
 
     <article class="doc" id="research/stanford-aimi.md" data-path="research/stanford-aimi.md" data-date="2025-06">

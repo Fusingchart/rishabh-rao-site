@@ -1,17 +1,21 @@
-// The editor layout: an explorer, one open file, and a terminal panel.
-// The files are the <article data-path> elements in #content (also the no-JS version of the site),
-// every [data-file] link is a binary, and every program in window.rrDemos lives in ~/bin.
+// The workbench: a VS Code-style editor around the site's content.
+// Files are the <article data-path> elements in #content (also the no-JS version of the site),
+// every [data-file] link is a binary, and every program in window.rrDemos is ~/bin/<name>.js.
 (() => {
   "use strict";
 
   const $ = (id) => document.getElementById(id);
-  const content = $("content"), tree = $("tree"), docEl = $("doc"), crumbs = $("crumbs"), pager = $("pager");
-  const tab = $("tab"), editor = $("editor"), scrim = $("scrim"), filesToggle = $("files-toggle");
-  const panel = $("panel"), panelToggle = $("panel-toggle"), screen = $("screen"), out = $("out");
-  const line = $("line"), promptEl = $("prompt"), input = $("cmd");
+  const app = $("app"), content = $("content"), main = $("main");
+  const tree = $("tree"), outline = $("outline"), sidebar = $("sidebar"), scrim = $("scrim");
+  const tabsEl = $("tabs"), actionsEl = $("editor-actions"), crumbs = $("crumbs"), editor = $("editor"), docEl = $("doc");
+  const panel = $("panel"), screen = $("screen"), out = $("out"), line = $("line"), promptEl = $("prompt"), input = $("cmd");
+  const palette = $("palette"), paletteInput = $("palette-input"), paletteList = $("palette-list");
+  const searchInput = $("search-input"), searchSummary = $("search-summary"), searchResults = $("search-results");
   const demos = window.rrDemos || {};
   const coarsePointer = matchMedia("(pointer: coarse)").matches;
   const narrow = matchMedia("(max-width: 820px)");
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+  const MOD = isMac ? "⌘" : "Ctrl+";
   const GITHUB_USER = "Fusingchart";
   const SOURCE_URL = "https://github.com/Fusingchart/rishabh-rao-site/blob/main/demos.js";
 
@@ -36,8 +40,9 @@
   content.querySelectorAll("[data-file]").forEach((link) =>
     addFile(link.dataset.file, { kind: "binary", link, href: link.getAttribute("href"), date: link.dataset.date }));
   for (const [name, demo] of Object.entries(demos)) {
-    addFile(`bin/${name}`, { kind: "exe", demo, date: demo.date, bytes: byteSize(demo.run.toString()) });
+    addFile(`bin/${name}.js`, { kind: "exe", name, demo, date: demo.date, bytes: byteSize(demo.run.toString()) });
   }
+  const programPath = (name) => `${HOME}/bin/${name}.js`;
 
   let cwd = HOME;
 
@@ -54,7 +59,7 @@
     return "/" + parts.join("/");
   }
 
-  // Explorer order: the top level reads like a portfolio, folders keep their page order.
+  // The explorer keeps a portfolio's order rather than VS Code's alphabetical one.
   const TOP_ORDER = ["about.md", "research", "projects", "robotics", "honors.md", "contact.md", "resume.pdf", "bin"];
   function entriesIn(dir) {
     const items = [];
@@ -76,9 +81,7 @@
     }
   })(HOME);
 
-  const filesUnder = (dir) => [...files.keys()].filter((abs) => abs.startsWith(dir + "/")).length;
-
-  // ------------------------------------------------------------------ small DOM helpers
+  // ------------------------------------------------------------------ DOM helpers
   function el(tag, cls, text) {
     const node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -87,6 +90,12 @@
   }
   const span = (text, cls) => el("span", cls, text);
 
+  function icon(name, cls) {
+    const i = el("i", `codicon codicon-${name}${cls ? " " + cls : ""}`);
+    i.setAttribute("aria-hidden", "true");
+    return i;
+  }
+
   function link(href, text, external = /^https?:/.test(href)) {
     const a = el("a", null, text);
     a.href = href;
@@ -94,51 +103,111 @@
     return a;
   }
 
-  // ------------------------------------------------------------------ explorer
-  const GLYPH = { doc: "#", exe: "$", binary: "↗" };
-  const collapsed = new Set();
-  let current = null;
+  function button(cls, ...children) {
+    const b = el("button", cls);
+    b.type = "button";
+    b.append(...children);
+    return b;
+  }
 
-  function renderExplorer() {
-    const build = (dir, depth) => {
-      const items = [];
-      for (const item of entriesIn(dir)) {
-        const li = el("li");
-        if (item.isDir) {
-          const open = !collapsed.has(item.abs);
-          const row = el("button", "row row--dir");
-          row.type = "button";
-          row.style.setProperty("--depth", depth);
-          row.setAttribute("aria-expanded", String(open));
-          row.append(span(open ? "▾" : "▸", "row__icon"), span(item.name, "row__name"), span(String(filesUnder(item.abs)), "row__count"));
-          row.addEventListener("click", () => {
-            if (open) collapsed.add(item.abs); else collapsed.delete(item.abs);
-            renderExplorer();
-          });
-          li.append(row);
-          if (open) {
-            const group = el("ul", "tree__group");
-            group.append(...build(item.abs, depth + 1));
-            li.append(group);
-          }
-        } else {
-          const kind = item.entry.kind;
-          const row = link(kind === "binary" ? item.entry.href : `#${relative(item.abs)}`, null, kind === "binary");
-          row.className = `row row--${kind}`;
-          row.style.setProperty("--depth", depth);
-          row.append(span(GLYPH[kind], "row__icon"), span(item.name, "row__name"));
-          if (item.abs === current) row.setAttribute("aria-current", "page");
-          li.append(row);
+  // Seti-style file icons, the way VS Code draws them by default.
+  function fileIcon(abs) {
+    const kind = files.get(abs)?.kind;
+    if (kind === "exe") return span("JS", "fi fi--js");
+    if (kind === "binary") return icon("file-pdf", "fi fi--pdf");
+    return icon("markdown", "fi fi--md");
+  }
+
+  const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+  // ------------------------------------------------------------------ editor state
+  const tabs = [];
+  let active = null;
+  const sourceTabs = new Set();      // markdown files showing source instead of the preview
+  let pendingHighlight = null;       // set by search before navigating
+  const isPreview = (abs) => files.get(abs)?.kind === "doc" && !sourceTabs.has(abs);
+
+  function languageOf(abs) {
+    const kind = files.get(abs)?.kind;
+    if (kind === "exe") return "JavaScript";
+    return isPreview(abs) ? "Markdown Preview" : "Markdown";
+  }
+
+  // ------------------------------------------------------------------ explorer
+  const collapsed = new Set();
+
+  function renderTree() {
+    const build = (dir, depth) => entriesIn(dir).map((item) => {
+      const li = el("li");
+      if (item.isDir) {
+        const open = !collapsed.has(item.abs);
+        const row = button("tree-row tree-row--dir", icon(open ? "chevron-down" : "chevron-right", "twistie"), span(item.name, "tree-row__name"));
+        row.style.setProperty("--depth", depth);
+        row.setAttribute("aria-expanded", String(open));
+        row.addEventListener("click", () => {
+          if (open) collapsed.add(item.abs); else collapsed.delete(item.abs);
+          renderTree();
+        });
+        li.append(row);
+        if (open) {
+          const group = el("ul", "tree-group");
+          group.style.setProperty("--depth", depth);
+          group.append(...build(item.abs, depth + 1));
+          li.append(group);
         }
-        items.push(li);
+      } else {
+        const binary = item.entry.kind === "binary";
+        const row = link(binary ? item.entry.href : `#${relative(item.abs)}`, null, binary);
+        row.className = "tree-row";
+        row.style.setProperty("--depth", depth);
+        row.append(span("", "twistie"), fileIcon(item.abs), span(item.name, "tree-row__name"));
+        if (item.abs === active) row.setAttribute("aria-current", "page");
+        li.append(row);
       }
-      return items;
-    };
+      return li;
+    });
     tree.replaceChildren(...build(HOME, 0));
   }
 
-  // ------------------------------------------------------------------ editor
-  function docView(node) {
+  function renderOutline() {
+    outline.replaceChildren();
+    if (!active) { outline.append(el("li", "sb-empty", "No editor is open.")); return; }
+    const entry = files.get(active);
+    if (entry.kind === "exe") {
+      const fn = /function\s+([\w$]+)/.exec(entry.demo.source.toString())?.[1];
+      const row = button("outline-row outline-row--code", icon("symbol-method", "sym sym--method"), span(fn || entry.name));
+      row.style.setProperty("--depth", 0);
+      row.addEventListener("click", () => docEl.querySelector(".code-row--lens")?.scrollIntoView({ block: "start" }));
+      const li = el("li");
+      li.append(row);
+      outline.append(li);
+      return;
+    }
+    entry.node.querySelectorAll("h3, h4").forEach((heading, index) => {
+      const row = button("outline-row", icon("symbol-string", "sym"), span(heading.textContent.trim()));
+      row.style.setProperty("--depth", heading.tagName === "H3" ? 0 : 1);
+      row.addEventListener("click", () => {
+        if (!isPreview(active)) setMode("preview");
+        docEl.querySelectorAll("h3, h4")[index]?.scrollIntoView({ block: "start" });
+      });
+      const li = el("li");
+      li.append(row);
+      outline.append(li);
+    });
+  }
+
+  // Section headers (RISHABH-RAO, OUTLINE) fold their list.
+  document.querySelectorAll(".section-head").forEach((head) => {
+    head.addEventListener("click", () => {
+      const open = head.getAttribute("aria-expanded") !== "true";
+      head.setAttribute("aria-expanded", String(open));
+      head.querySelector(".codicon").className = `codicon codicon-chevron-${open ? "down" : "right"}`;
+      $(head.getAttribute("aria-controls")).hidden = !open;
+    });
+  });
+
+  // ------------------------------------------------------------------ editor views
+  function previewView(node) {
     const doc = node.cloneNode(true);
     doc.removeAttribute("id");
     doc.querySelectorAll("[id]").forEach((n) => n.removeAttribute("id"));
@@ -147,28 +216,109 @@
       const items = stack.textContent.split("·").map((s) => s.trim()).filter(Boolean);
       stack.replaceChildren(...items.map((t) => span(t, "chip")));
     }
-    return doc;
+    const wrap = el("div", "preview");
+    wrap.append(doc, pagerFor(active));
+    return wrap;
   }
 
-  const KEYWORDS = new Set("const let var function return if else for while of in new await async break continue true false null undefined typeof".split(" "));
-  const JS_TOKEN = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b0x[\da-fA-F]+\b|\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+  function pagerFor(abs) {
+    const nav = el("nav", "pager");
+    nav.setAttribute("aria-label", "Next and previous file");
+    const index = readingOrder.indexOf(abs);
+    const item = (target, label, cls) => {
+      const a = link(`#${relative(target)}`, null);
+      a.className = cls;
+      a.append(span(label, "pager__label"), span(relative(target), "pager__path"));
+      return a;
+    };
+    if (index > 0) nav.append(item(readingOrder[index - 1], "← previous", "pager__prev"));
+    if (index < readingOrder.length - 1) nav.append(item(readingOrder[index + 1], "next →", "pager__next"));
+    return nav;
+  }
 
-  function highlight(code) {
+  // The markdown a preview was rendered from.
+  function inlineMarkdown(node) {
+    let text = "";
+    for (const child of node.childNodes) {
+      if (child.nodeType === Node.TEXT_NODE) { text += child.textContent; continue; }
+      if (child.nodeType !== Node.ELEMENT_NODE || child.tagName === "BUTTON") continue;
+      const inner = inlineMarkdown(child);
+      if (child.tagName === "B" || child.tagName === "STRONG") text += `**${inner}**`;
+      else if (child.tagName === "EM") text += `*${inner}*`;
+      else if (child.tagName === "I") text += `_${inner}_`;
+      else if (child.tagName === "A") {
+        const href = child.getAttribute("href");
+        text += `[${inner.trim()}](${href.startsWith("#") ? href.slice(1) : href})`;
+      } else text += inner;
+    }
+    return text;
+  }
+
+  function markdownOf(article) {
+    const lines = [];
+    const gap = () => { if (lines.length && lines[lines.length - 1] !== "") lines.push(""); };
+    const flat = (node) => inlineMarkdown(node).replace(/\s+/g, " ").trim();
+    for (const child of article.children) {
+      const tag = child.tagName, cls = child.classList;
+      if (cls.contains("tip")) continue;
+      if (tag === "H3") lines.push(`# ${flat(child)}`);
+      else if (tag === "H4") { gap(); lines.push(`## ${flat(child)}`); }
+      else if (tag === "UL" || tag === "OL") [...child.children].forEach((li, i) => lines.push(`${tag === "OL" ? `${i + 1}.` : "-"} ${flat(li)}`));
+      else if (tag === "DL") child.querySelectorAll("dt").forEach((dt) => lines.push(`- **${dt.textContent.trim()}**: ${dt.nextElementSibling.textContent.trim()}`));
+      else if (cls.contains("stack")) lines.push(child.textContent.split("·").map((s) => "`" + s.trim() + "`").join(" "));
+      else if (cls.contains("meta")) lines.push(`*${flat(child)}*`);
+      else if (cls.contains("award")) lines.push(`> **${flat(child)}**`);
+      else if (flat(child)) lines.push(flat(child));
+      else continue;
+      gap();
+    }
+    while (lines[lines.length - 1] === "") lines.pop();
+    return lines;
+  }
+
+  function highlightMarkdown(lineText) {
+    const frag = document.createDocumentFragment();
+    if (/^#{1,6} /.test(lineText)) { frag.append(span(lineText, "md-heading")); return frag; }
+    let rest = lineText;
+    const lead = /^([-*>]|\d+\.)\s/.exec(lineText);
+    if (lead) { frag.append(span(lead[1], "md-marker"), " "); rest = lineText.slice(lead[0].length); }
+    let last = 0;
+    for (const m of rest.matchAll(/(\*\*[^*]+\*\*)|(\*[^*]+\*|_[^_]+_)|(`[^`]+`)|\[([^\]]+)\]\(([^)]+)\)/g)) {
+      frag.append(rest.slice(last, m.index));
+      if (m[1]) frag.append(span(m[1], "md-bold"));
+      else if (m[2]) frag.append(span(m[2], "md-italic"));
+      else if (m[3]) frag.append(span(m[3], "md-code"));
+      else frag.append(span("[", "md-punct"), span(m[4], "md-link"), span("](", "md-punct"), span(m[5], "md-url"), span(")", "md-punct"));
+      last = m.index + m[0].length;
+    }
+    frag.append(rest.slice(last));
+    return frag;
+  }
+
+  // Dark Modern colours declarations and control flow differently.
+  const KEYWORDS = new Set("const let var function new async typeof true false null undefined".split(" "));
+  const CONTROL = new Set("return if else for while of in await break continue".split(" "));
+  const JS_TOKEN = /(\/\/.*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|(\b0x[\da-fA-F]+\b|\b\d[\d_]*(?:\.\d+)?\b)|([A-Za-z_$][\w$]*)/g;
+
+  function highlightJs(lineText) {
     const frag = document.createDocumentFragment();
     let last = 0;
-    for (const m of code.matchAll(JS_TOKEN)) {
-      if (m.index > last) frag.append(code.slice(last, m.index));
+    for (const m of lineText.matchAll(JS_TOKEN)) {
+      if (m.index > last) frag.append(lineText.slice(last, m.index));
       const end = m.index + m[0].length;
       let cls = null;
       if (m[1]) cls = "tk-comment";
       else if (m[2]) cls = "tk-string";
       else if (m[3]) cls = "tk-number";
+      else if (CONTROL.has(m[4])) cls = "tk-control";
       else if (KEYWORDS.has(m[4])) cls = "tk-keyword";
-      else if (/^\s*\(/.test(code.slice(end, end + 3))) cls = "tk-fn";
-      frag.append(cls ? span(m[0], cls) : m[0]);
+      else if (/^\s*\(/.test(lineText.slice(end, end + 3))) cls = "tk-fn";
+      else if (/^[A-Z]/.test(m[4])) cls = "tk-type";
+      else cls = "tk-var";
+      frag.append(span(m[0], cls));
       last = end;
     }
-    frag.append(code.slice(last));
+    frag.append(lineText.slice(last));
     return frag;
   }
 
@@ -177,64 +327,199 @@
     const lines = source.split("\n");
     const indents = lines.slice(1).filter((l) => l.trim()).map((l) => /^ */.exec(l)[0].length);
     const cut = indents.length ? Math.min(...indents) : 0;
-    return [lines[0], ...lines.slice(1).map((l) => l.slice(Math.min(cut, /^ */.exec(l)[0].length)))].join("\n");
+    return [lines[0], ...lines.slice(1).map((l) => l.slice(Math.min(cut, /^ */.exec(l)[0].length)))];
   }
 
-  function codeBlock(source) {
-    const block = el("div", "code");
-    const gutter = el("pre", "code__gutter", source.split("\n").map((_, i) => i + 1).join("\n"));
-    gutter.setAttribute("aria-hidden", "true");
-    const pre = el("pre", "code__src");
-    const code = el("code");
-    code.append(highlight(source));
-    pre.append(code);
-    block.append(gutter, pre);
-    return block;
+  function wrapComment(text, width) {
+    const lines = [];
+    let current = "//";
+    for (const word of text.split(/\s+/)) {
+      if (current.length + word.length + 1 > width) { lines.push(current); current = "//"; }
+      current += " " + word;
+    }
+    lines.push(current);
+    return lines;
   }
 
-  function programView(name, demo) {
-    const article = el("article", "doc doc--program");
-    article.append(
-      el("h3", null, name),
-      el("p", "meta", `Program · ~/bin/${name} · JavaScript, runs in your browser`),
-      el("p", "lede", demo.about),
-    );
-    const usage = el("p", "usage");
-    usage.append(span("usage ", "usage__label"), el("code", null, demo.usage));
-    const actions = el("p", "links");
-    const run = el("button", "run", `▶ run  ${demo.example}`);
-    run.type = "button";
-    run.dataset.run = demo.example;
-    actions.append(run, link(`#${demo.related}`, `the write-up: ${demo.related}`), link(SOURCE_URL, "full source ↗"));
-    article.append(usage, actions, el("h4", null, demo.sourceTitle), codeBlock(dedent(demo.source.toString())));
-    return article;
+  function codeView(lines, highlighter, cls, lens) {
+    const view = el("div", `code-view ${cls}`);
+    lines.forEach((text, i) => {
+      if (lens && lens.before === i) {
+        const row = el("div", "code-row code-row--lens");
+        row.append(span("", "code-num"), lens.node);
+        view.append(row);
+      }
+      const row = el("div", "code-row");
+      const code = span(null, "code-text");
+      code.append(highlighter(text));
+      row.append(span(String(i + 1), "code-num"), code);
+      view.append(row);
+    });
+    return view;
+  }
+
+  // A program opens as its source: a header comment, a CodeLens to run it, then the code.
+  function programView(abs) {
+    const { demo, name } = files.get(abs);
+    const header = [...wrapComment(`${name}.js: ${demo.about}`, 92), `// usage: ${demo.usage}`, ""];
+    const source = dedent(demo.source.toString());
+    const lens = el("span", "codelens");
+    const run = button("codelens__item", `▶ Run ${name}`);
+    run.dataset.run = name;
+    const example = button("codelens__item", `Run "${demo.example}"`);
+    example.dataset.run = demo.example;
+    const writeup = link(`#${demo.related}`, `Open ${demo.related}`);
+    writeup.className = "codelens__item";
+    const full = link(SOURCE_URL, "Full source ↗");
+    full.className = "codelens__item";
+    lens.append(run, span(" | ", "codelens__sep"), example, span(" | ", "codelens__sep"), writeup, span(" | ", "codelens__sep"), full);
+    return codeView([...header, ...source], highlightJs, "code-view--js", { before: header.length, node: lens });
+  }
+
+  function watermark() {
+    const wrap = el("div", "watermark");
+    wrap.append(el("p", "watermark__name", "rishabh rao"));
+    const list = el("dl", "watermark__keys");
+    const row = (label, keys, action) => {
+      const dt = el("dt");
+      const b = button("watermark__action", label);
+      b.addEventListener("click", action);
+      dt.append(b);
+      const dd = el("dd");
+      keys.forEach((k) => dd.append(el("kbd", null, k)));
+      list.append(dt, dd);
+    };
+    row("Show All Commands", isMac ? ["⇧", "⌘", "P"] : ["Ctrl", "Shift", "P"], () => openPalette(">"));
+    row("Go to File", isMac ? ["⌘", "P"] : ["Ctrl", "P"], () => openPalette(""));
+    row("Toggle Terminal", ["⌃", "`"], () => setPanelVisible(!panelVisible()));
+    row("Open about.md", [], () => navigate(ABOUT));
+    wrap.append(list);
+    return wrap;
+  }
+
+  function renderEditor() {
+    editor.className = "editor";
+    if (!active) {
+      editor.classList.add("is-empty");
+      docEl.replaceChildren(watermark());
+      return;
+    }
+    const entry = files.get(active);
+    if (entry.kind === "exe") { editor.classList.add("is-code"); docEl.replaceChildren(programView(active)); }
+    else if (!isPreview(active)) { editor.classList.add("is-code"); docEl.replaceChildren(codeView(markdownOf(entry.node), highlightMarkdown, "code-view--md")); }
+    else docEl.replaceChildren(previewView(entry.node));
+    editor.scrollTop = 0;
+    if (pendingHighlight) { revealMatch(pendingHighlight); pendingHighlight = null; }
+  }
+
+  // Scroll to the first place a search term appears, and mark it.
+  function revealMatch(term) {
+    const needle = new RegExp(escapeRegExp(term), "gi");
+    const blocks = docEl.querySelectorAll(".preview h3, .preview h4, .preview p, .preview li, .preview dd, .code-row");
+    // `search` ignores lastIndex, so `matchAll` below always starts from 0.
+    const block = [...blocks].find((b) => b.textContent.search(needle) !== -1);
+    if (!block) return;
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    const textNodes = [];
+    while (walker.nextNode()) textNodes.push(walker.currentNode);
+    for (const node of textNodes) {
+      const text = node.textContent;
+      if (text.search(needle) === -1) continue;
+      const frag = document.createDocumentFragment();
+      let last = 0;
+      for (const m of text.matchAll(needle)) {
+        frag.append(text.slice(last, m.index), el("mark", "find-match", m[0]));
+        last = m.index + m[0].length;
+      }
+      frag.append(text.slice(last));
+      node.replaceWith(frag);
+    }
+    block.scrollIntoView({ block: "center" });
+  }
+
+  function renderTabs() {
+    tabsEl.replaceChildren(...tabs.map((abs) => {
+      const tab = el("div", abs === active ? "tab is-active" : "tab");
+      tab.setAttribute("role", "tab");
+      tab.setAttribute("aria-selected", String(abs === active));
+      const label = link(`#${relative(abs)}`, null);
+      label.className = "tab__label";
+      const previewing = isPreview(abs);
+      label.append(previewing ? icon("open-preview", "fi fi--preview") : fileIcon(abs), span(previewing ? `Preview ${baseName(abs)}` : baseName(abs), "tab__name"));
+      const close = button("tab__close", icon("close"));
+      close.title = `Close ${baseName(abs)}`;
+      close.setAttribute("aria-label", `Close ${baseName(abs)}`);
+      close.addEventListener("click", (e) => { e.preventDefault(); closeTab(abs); });
+      tab.addEventListener("auxclick", (e) => { if (e.button === 1) { e.preventDefault(); closeTab(abs); } });
+      tab.append(label, close);
+      return tab;
+    }));
+    tabsEl.querySelector(".is-active")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+  }
+
+  function renderActions() {
+    actionsEl.replaceChildren();
+    if (!active || files.get(active).kind !== "doc") return;
+    const toSource = isPreview(active);
+    const toggle = button("editor-action", icon(toSource ? "go-to-file" : "open-preview"));
+    toggle.title = toSource ? "Show Markdown Source" : "Open Preview";
+    toggle.setAttribute("aria-label", toggle.title);
+    toggle.addEventListener("click", () => setMode(toSource ? "source" : "preview"));
+    actionsEl.append(toggle);
+  }
+
+  function renderCrumbs() {
+    crumbs.replaceChildren();
+    if (!active) return;
+    crumbs.append(span("rishabh-rao", "crumb"));
+    const parts = relative(active).split("/");
+    parts.forEach((part, i) => {
+      crumbs.append(icon("chevron-right", "crumb__sep"));
+      const crumb = span(null, "crumb");
+      if (i === parts.length - 1) crumb.append(fileIcon(active));
+      crumb.append(part);
+      crumbs.append(crumb);
+    });
+  }
+
+  function renderAll() {
+    renderTabs();
+    renderActions();
+    renderCrumbs();
+    renderEditor();
+    renderTree();
+    renderOutline();
+    $("status-lang").textContent = active ? languageOf(active) : "";
+    document.title = !active || active === ABOUT ? "rishabh rao" : `${baseName(active)} — rishabh rao`;
+  }
+
+  function setMode(next) {
+    if (!active || files.get(active).kind !== "doc") return;
+    if (next === "source") sourceTabs.add(active); else sourceTabs.delete(active);
+    renderAll();
   }
 
   function openFile(abs) {
-    const entry = files.get(abs);
-    current = abs;
-    docEl.replaceChildren(entry.kind === "exe" ? programView(baseName(abs), entry.demo) : docView(entry.node));
-    tab.textContent = baseName(abs);
-
-    crumbs.replaceChildren(link("#about.md", "~"));
-    relative(abs).split("/").forEach((part, i, parts) => crumbs.append(span("/", "crumbs__sep"), span(part, i === parts.length - 1 ? "crumbs__file" : null)));
-
-    const index = readingOrder.indexOf(abs);
-    pager.replaceChildren();
-    const pagerLink = (target, label, cls) => {
-      const a = link(`#${relative(target)}`, null);
-      a.className = cls;
-      a.append(span(label, "pager__label"), span(relative(target), "pager__path"));
-      return a;
-    };
-    if (index > 0) pager.append(pagerLink(readingOrder[index - 1], "← previous", "pager__prev"));
-    if (index < readingOrder.length - 1) pager.append(pagerLink(readingOrder[index + 1], "next →", "pager__next"));
-
-    renderExplorer();
-    editor.scrollTop = 0;
-    document.title = abs === ABOUT ? "rishabh rao" : `${baseName(abs)} — rishabh rao`;
-    setDrawer(false);
+    if (!tabs.includes(abs)) {
+      tabs.splice(active ? tabs.indexOf(active) + 1 : tabs.length, 0, abs);
+      if (tabs.length > 10) tabs.splice(tabs.findIndex((t) => t !== abs), 1);
+    }
+    active = abs;
+    renderAll();
+    if (narrow.matches) setDrawer(false);
     if (!running) restorePanelHeight();
+  }
+
+  function closeTab(abs) {
+    const index = tabs.indexOf(abs);
+    tabs.splice(index, 1);
+    sourceTabs.delete(abs);
+    if (abs !== active) { renderTabs(); return; }
+    const next = tabs[Math.min(index, tabs.length - 1)];
+    if (next) { navigate(next); return; }
+    active = null;
+    history.replaceState(null, "", location.pathname + location.search);
+    renderAll();
   }
 
   function pathFromHash() {
@@ -254,29 +539,198 @@
 
   window.addEventListener("hashchange", () => openFile(pathFromHash() || ABOUT));
 
-  // ------------------------------------------------------------------ explorer drawer (narrow screens)
+  // ------------------------------------------------------------------ side bar views
+  const activityButtons = document.querySelectorAll(".activitybar [data-view]");
+  let view = "explorer";
+
   function setDrawer(open) {
     document.body.classList.toggle("drawer-open", open);
-    filesToggle.setAttribute("aria-expanded", String(open));
+    $("drawer-toggle").setAttribute("aria-expanded", String(open));
     scrim.hidden = !open;
   }
-  filesToggle.addEventListener("click", () => setDrawer(!document.body.classList.contains("drawer-open")));
+
+  function sidebarVisible() {
+    return narrow.matches ? document.body.classList.contains("drawer-open") : !app.classList.contains("sidebar-hidden");
+  }
+
+  function setSidebarVisible(visible) {
+    if (narrow.matches) setDrawer(visible);
+    else app.classList.toggle("sidebar-hidden", !visible);
+  }
+
+  // Like VS Code: clicking the active view's icon hides the side bar.
+  function showView(name, { toggle = false } = {}) {
+    if (toggle && name === view && sidebarVisible()) { setSidebarVisible(false); return; }
+    view = name;
+    activityButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.view === name)));
+    document.querySelectorAll(".pane").forEach((pane) => { pane.hidden = pane.dataset.pane !== name; });
+    setSidebarVisible(true);
+    if (name === "search") searchInput.focus();
+    if (name === "scm") loadCommits();
+  }
+
+  activityButtons.forEach((b) => b.addEventListener("click", () => showView(b.dataset.view, { toggle: true })));
+  $("drawer-toggle").addEventListener("click", () => setDrawer(!document.body.classList.contains("drawer-open")));
   scrim.addEventListener("click", () => setDrawer(false));
 
-  // ------------------------------------------------------------------ terminal panel
-  function setPanelOpen(open) {
-    panel.classList.toggle("is-collapsed", !open);
-    panelToggle.setAttribute("aria-expanded", String(open));
-    if (open) scrollToEnd();
+  // Search
+  let searchTimer = 0;
+  searchInput.addEventListener("input", () => { clearTimeout(searchTimer); searchTimer = setTimeout(runSearch, 120); });
+
+  function runSearch() {
+    const term = searchInput.value.trim();
+    searchResults.replaceChildren();
+    searchSummary.textContent = "";
+    if (!term) return;
+    const needle = new RegExp(escapeRegExp(term), "gi");
+    let total = 0, fileCount = 0;
+    for (const [abs, entry] of files) {
+      if (entry.kind !== "doc") continue;
+      const hits = [];
+      for (const block of entry.node.querySelectorAll("h3, h4, p, li, dt, dd")) {
+        const text = block.textContent.replace(/\s+/g, " ").trim();
+        const index = text.search(needle);
+        if (index !== -1) hits.push({ text, index });
+      }
+      if (!hits.length) continue;
+      fileCount++;
+      total += hits.length;
+      const group = el("div", "search-file");
+      const dir = relative(parentOf(abs));
+      group.append(el("div", "search-file__head"));
+      group.firstChild.append(icon("chevron-down", "twistie"), fileIcon(abs), span(baseName(abs), "search-file__name"), span(dir === HOME ? "" : dir, "search-file__dir"), span(String(hits.length), "badge"));
+      for (const hit of hits) {
+        let from = Math.max(0, hit.index - 24);
+        if (from) from = hit.text.indexOf(" ", from) + 1 || from;
+        const snippet = (from ? "…" : "") + hit.text.slice(from, from + 90);
+        const row = button("search-hit");
+        let last = 0;
+        for (const m of snippet.matchAll(needle)) {
+          row.append(snippet.slice(last, m.index), el("mark", null, m[0]));
+          last = m.index + m[0].length;
+        }
+        row.append(snippet.slice(last));
+        row.addEventListener("click", () => {
+          pendingHighlight = term;
+          sourceTabs.delete(abs);
+          if (active === abs) { renderAll(); return; }
+          navigate(abs);
+        });
+        group.append(row);
+      }
+      searchResults.append(group);
+    }
+    searchSummary.textContent = total ? `${total} result${total === 1 ? "" : "s"} in ${fileCount} file${fileCount === 1 ? "" : "s"}` : "No results found.";
   }
-  const panelOpen = () => !panel.classList.contains("is-collapsed");
+
+  // Run and Debug
+  function renderRunView() {
+    const list = $("run-list");
+    list.append(el("p", "pane__note", "Two programs that run in your browser. Output goes to the terminal."));
+    for (const [name, demo] of Object.entries(demos)) {
+      const card = el("div", "run-card");
+      const title = link(`#bin/${name}.js`, null);
+      title.className = "run-card__title";
+      title.append(span("JS", "fi fi--js"), span(`${name}.js`));
+      const run = button("btn btn--primary", icon("play"), `Run ${name}`);
+      run.dataset.run = name;
+      const example = button("btn btn--secondary", demo.example);
+      example.dataset.run = demo.example;
+      const actions = el("div", "run-card__actions");
+      actions.append(run, example);
+      card.append(title, el("p", "run-card__desc", demo.desc), el("code", "run-card__usage", demo.usage), actions);
+      list.append(card);
+    }
+  }
+
+  // Source Control: latest public commits from GitHub, cached so view switches don't use up the
+  // search API's 10-per-minute limit.
+  let commits = null, commitsAt = 0;
+
+  async function fetchCommits(signal) {
+    if (commits && Date.now() - commitsAt < 120_000) return commits;
+    const res = await fetch(`https://api.github.com/search/commits?q=author:${GITHUB_USER}&sort=author-date&order=desc&per_page=15`, {
+      signal,
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (res.status === 403 || res.status === 429) throw Object.assign(new Error("rate limited"), { rateLimited: true });
+    if (!res.ok) throw new Error(`github api returned ${res.status}`);
+    commits = await res.json();
+    commitsAt = Date.now();
+    return commits;
+  }
+
+  async function loadCommits(force = false) {
+    const scm = $("scm");
+    if (force) commitsAt = 0;
+    if (!commits || force) scm.replaceChildren(el("p", "pane__note", "Loading commits from GitHub…"));
+    try {
+      const { total_count: total, items } = await fetchCommits();
+      const head = el("p", "pane__note");
+      head.append(`${total.toLocaleString()} public commits by `, link(`https://github.com/${GITHUB_USER}`, GITHUB_USER), ". The latest:");
+      const list = el("ul", "commits");
+      for (const item of items) {
+        const repo = item.repository.full_name;
+        const row = link(item.html_url, null);
+        row.className = "commit";
+        row.append(
+          icon("git-commit", "commit__icon"),
+          span(item.commit.message.split("\n")[0], "commit__message"),
+          span(`${repo.startsWith(`${GITHUB_USER}/`) ? repo.slice(GITHUB_USER.length + 1) : repo} · ${item.commit.author.date.slice(0, 10)}`, "commit__meta"),
+        );
+        const li = el("li");
+        li.append(row);
+        list.append(li);
+      }
+      scm.replaceChildren(head, list, el("p", "pane__note", "Private repos, which hold most of the research, don't show here."));
+    } catch (error) {
+      const message = el("p", "pane__note");
+      message.append(error.rateLimited ? "GitHub's search limit for this connection is used up (10 a minute). Try again shortly, or see " : "Couldn't reach GitHub. See ", link(`https://github.com/${GITHUB_USER}`, `github.com/${GITHUB_USER}`), ".");
+      scm.replaceChildren(message);
+    }
+  }
+  $("scm-refresh").addEventListener("click", () => loadCommits(true));
+
+  // ------------------------------------------------------------------ panel
+  const panelVisible = () => !main.classList.contains("panel-hidden");
+
+  function setPanelVisible(visible) {
+    main.classList.toggle("panel-hidden", !visible);
+    if (visible) scrollToEnd();
+  }
+
+  function setPanelTab(name) {
+    document.querySelectorAll("[data-panel-tab]").forEach((t) => t.setAttribute("aria-selected", String(t.dataset.panelTab === name)));
+    document.querySelectorAll("[data-panel-body]").forEach((b) => { b.hidden = b.dataset.panelBody !== name; });
+    $("panel-clear").hidden = name !== "terminal";
+    document.querySelector(".panel__shell").hidden = name !== "terminal";
+  }
+
+  function showTerminal() {
+    setPanelVisible(true);
+    setPanelTab("terminal");
+  }
+
+  document.querySelectorAll("[data-panel-tab]").forEach((t) => t.addEventListener("click", () => setPanelTab(t.dataset.panelTab)));
+  $("panel-clear").addEventListener("click", () => out.replaceChildren());
+  $("panel-close").addEventListener("click", () => setPanelVisible(false));
+  $("panel-max").addEventListener("click", () => {
+    const maximized = main.classList.toggle("panel-max");
+    $("panel-max").firstElementChild.className = `codicon codicon-chevron-${maximized ? "down" : "up"}`;
+    $("panel-max").title = maximized ? "Restore Panel Size" : "Maximize Panel Size";
+  });
+  $("status-problems").addEventListener("click", () => {
+    if (panelVisible() && document.querySelector('[data-panel-tab="problems"]').getAttribute("aria-selected") === "true") setPanelVisible(false);
+    else { setPanelVisible(true); setPanelTab("problems"); }
+  });
 
   // Programs draw into the panel, so give them room before they measure it. The next file you
   // open puts the panel back the way it was, so reading space comes back.
   let heightBeforeProgram = null;
   function makeRoomForProgram() {
-    setPanelOpen(true);
-    const want = Math.round(window.innerHeight * (narrow.matches ? 0.6 : 0.5));
+    showTerminal();
+    main.classList.remove("panel-max");
+    const want = Math.round(main.clientHeight * (narrow.matches ? 0.65 : 0.55));
     if (panel.offsetHeight >= want) return;
     if (heightBeforeProgram === null) heightBeforeProgram = panel.style.height;
     panel.style.height = `${want}px`;
@@ -287,30 +741,126 @@
     heightBeforeProgram = null;
   }
 
-  panelToggle.addEventListener("click", () => {
-    setPanelOpen(!panelOpen());
-    if (panelOpen() && !coarsePointer) input.focus({ preventScroll: true });
-  });
-  $("panel-clear").addEventListener("click", () => out.replaceChildren());
-
   $("panel-resize").addEventListener("pointerdown", (e) => {
     e.preventDefault();
     const handle = e.currentTarget;
     const startY = e.clientY, startHeight = panel.offsetHeight;
     heightBeforeProgram = null;      // the user chose a size; keep it
+    main.classList.remove("panel-max");
     handle.setPointerCapture(e.pointerId);
-    setPanelOpen(true);
     const move = (ev) => {
-      const height = Math.min(window.innerHeight - 140, Math.max(90, startHeight + startY - ev.clientY));
-      panel.style.height = `${height}px`;
+      panel.style.height = `${Math.min(main.clientHeight - 80, Math.max(90, startHeight + startY - ev.clientY))}px`;
     };
     const stop = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", stop); };
     handle.addEventListener("pointermove", move);
     handle.addEventListener("pointerup", stop);
   });
 
+  // ------------------------------------------------------------------ command palette
+  let paletteItems = [], paletteIndex = 0;
+
+  const COMMANDS = [
+    ["View: Toggle Terminal", "⌃`", () => { setPanelVisible(!panelVisible()); setPanelTab("terminal"); }],
+    ["View: Show Explorer", isMac ? "⇧⌘E" : "Ctrl+Shift+E", () => showView("explorer")],
+    ["View: Show Search", isMac ? "⇧⌘F" : "Ctrl+Shift+F", () => showView("search")],
+    ["View: Show Run and Debug", isMac ? "⇧⌘D" : "Ctrl+Shift+D", () => showView("run")],
+    ["View: Show Source Control", isMac ? "⇧⌘G" : "Ctrl+Shift+G", () => showView("scm")],
+    ["View: Close All Editors", "", () => { tabs.length = 0; sourceTabs.clear(); active = null; history.replaceState(null, "", location.pathname + location.search); renderAll(); }],
+    ["Markdown: Toggle Preview", "", () => setMode(isPreview(active) ? "source" : "preview")],
+    ...Object.entries(demos).map(([name, demo]) => [`Run: ${demo.example}`, "", () => runInTerminal(demo.example)]),
+    ["Terminal: Clear", "⌃L", () => out.replaceChildren()],
+    ["Open: Resume (PDF)", "", () => files.get(`${HOME}/resume.pdf`).link.click()],
+    ["Open: GitHub Profile", "", () => window.open(`https://github.com/${GITHUB_USER}`, "_blank", "noopener")],
+    ["Open: Email", "", () => $("email-link").click()],
+    ["Open: This Site's Source", "", () => $("source-link").click()],
+  ];
+
+  function fuzzyScore(query, text) {
+    if (!query) return 0;
+    const haystack = text.toLowerCase();
+    let from = 0, score = 0, previous = -2;
+    for (const ch of query.toLowerCase()) {
+      if (ch === " ") continue;
+      const i = haystack.indexOf(ch, from);
+      if (i < 0) return -1;
+      score += i === previous + 1 ? 3 : 1;
+      if (i === 0 || "/-. :".includes(haystack[i - 1])) score += 2;
+      previous = i;
+      from = i + 1;
+    }
+    return score;
+  }
+
+  function updatePalette() {
+    const value = paletteInput.value;
+    let items;
+    if (value.startsWith(">")) {
+      const query = value.slice(1).trim();
+      items = COMMANDS.map(([label, keys, run]) => ({ label, keys, run, score: fuzzyScore(query, label) }));
+    } else {
+      items = [...files].filter(([, e]) => e.kind !== "binary").map(([abs]) => ({
+        abs, label: baseName(abs), detail: relative(parentOf(abs)) === HOME ? "" : relative(parentOf(abs)),
+        run: () => navigate(abs), score: fuzzyScore(value, relative(abs)),
+      }));
+    }
+    paletteItems = items.filter((i) => i.score >= 0).sort((a, b) => b.score - a.score);
+    paletteIndex = 0;
+    paletteList.replaceChildren(...paletteItems.map((item, index) => {
+      const li = el("li", "palette__item");
+      li.setAttribute("role", "option");
+      if (item.abs) li.append(fileIcon(item.abs));
+      li.append(span(item.label, "palette__label"));
+      if (item.detail) li.append(span(item.detail, "palette__detail"));
+      if (item.keys) li.append(el("kbd", "palette__keys", item.keys));
+      li.addEventListener("mousemove", () => selectPalette(index));
+      li.addEventListener("click", () => runPalette(index));
+      return li;
+    }));
+    if (!paletteItems.length) paletteList.append(el("li", "palette__empty", value.startsWith(">") ? "No matching commands" : "No matching files"));
+    selectPalette(0);
+  }
+
+  function selectPalette(index) {
+    paletteIndex = index;
+    [...paletteList.children].forEach((li, i) => li.setAttribute("aria-selected", String(i === index)));
+    paletteList.children[index]?.scrollIntoView({ block: "nearest" });
+  }
+
+  function runPalette(index) {
+    const item = paletteItems[index];
+    closePalette();
+    item?.run();
+  }
+
+  function openPalette(prefix) {
+    palette.hidden = false;
+    paletteInput.value = prefix;
+    paletteInput.placeholder = prefix ? "" : "Search files by name (type > for commands)";
+    updatePalette();
+    paletteInput.focus();
+  }
+
+  function closePalette() {
+    palette.hidden = true;
+  }
+
+  paletteInput.addEventListener("input", updatePalette);
+  paletteInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); selectPalette(Math.min(paletteItems.length - 1, paletteIndex + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); selectPalette(Math.max(0, paletteIndex - 1)); }
+    else if (e.key === "Enter") { e.preventDefault(); runPalette(paletteIndex); }
+    else if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+  });
+  palette.addEventListener("mousedown", (e) => { if (e.target === palette) closePalette(); });
+  $("command-center").addEventListener("click", () => openPalette(""));
+  $("quick-open-key").textContent = isMac ? "⌘P" : "Ctrl+P";
+
   // ------------------------------------------------------------------ terminal output
   const scrollToEnd = () => { screen.scrollTop = screen.scrollHeight; };
+  // Like a real terminal: follow output that grows in place (animations) unless the reader scrolled up.
+  let followOutput = true;
+  screen.addEventListener("scroll", () => { followOutput = screen.scrollHeight - screen.scrollTop - screen.clientHeight < 24; }, { passive: true });
+  new ResizeObserver(() => { if (followOutput) scrollToEnd(); }).observe(out);
 
   function append(node) {
     out.append(node);
@@ -333,28 +883,28 @@
   }
 
   function cmdButton(command, label = command) {
-    const button = el("button", "cmd", label);
-    button.type = "button";
-    button.dataset.cmd = command;
-    return button;
+    const b = el("button", "cmd", label);
+    b.type = "button";
+    b.dataset.cmd = command;
+    return b;
   }
 
   // What clicking a filesystem entry in the terminal does.
   function openCommand(item) {
     if (item.isDir) return `cd ${display(item.abs)} && ls`;
-    return item.entry.kind === "exe" ? baseName(item.abs) : `open ${display(item.abs)}`;
+    return item.entry.kind === "exe" ? item.entry.name : `open ${display(item.abs)}`;
   }
 
   function fileButton(item) {
     const kind = item.isDir ? "dir" : item.entry.kind;
-    const button = el("button", `fname f-${kind}`, item.name + (item.isDir ? "/" : kind === "exe" ? "*" : ""));
-    button.type = "button";
-    button.dataset.cmd = openCommand(item);
-    return button;
+    const b = el("button", `fname f-${kind}`, item.name + (item.isDir ? "/" : kind === "exe" ? "*" : ""));
+    b.type = "button";
+    b.dataset.cmd = openCommand(item);
+    return b;
   }
 
   function renderPrompt(target) {
-    target.replaceChildren(span("rishabh@rishrao", "p-user"), ":", span(display(cwd), "p-path"), "$ ");
+    target.replaceChildren(span("rishabh@rishrao", "p-user"), " ", span(display(cwd), "p-path"), " % ");
   }
 
   function echoCommand(raw, suffix) {
@@ -382,9 +932,9 @@
   const shortDate = (yyyymm) => (yyyymm ? `${MONTHS[Number(yyyymm.slice(5, 7)) - 1]} ${yyyymm.slice(0, 4)}` : "");
 
   function suggestFiles(word) {
-    const needle = word.toLowerCase().replace(/^\.?\/?/, "").replace(/\.md$/, "");
+    const needle = word.toLowerCase().replace(/^\.?\/?/, "").replace(/\.(md|js)$/, "");
     if (!needle) return [];
-    return [...files].filter(([abs, entry]) => entry.kind === "doc" && relative(abs).includes(needle)).map(([abs]) => abs).slice(0, 3);
+    return [...files].filter(([abs, entry]) => entry.kind !== "binary" && relative(abs).includes(needle)).map(([abs]) => abs).slice(0, 3);
   }
 
   function editDistance(a, b) {
@@ -417,7 +967,7 @@
     }
     if (entry.kind === "binary") { entry.link.click(); print(`opened ${baseName(abs)} in a new tab`, "muted"); return true; }
     navigate(abs);
-    if (narrow.matches) setPanelOpen(false);
+    if (narrow.matches) setPanelVisible(false);
     print(`opened ${display(abs)} in the editor`, "muted");
     return true;
   }
@@ -441,7 +991,7 @@
           if (!cmd.hidden && !cmd.unlisted) list.append(cmdButton(name), span(cmd.desc, "muted"));
         }
         for (const [name, demo] of Object.entries(demos)) list.append(cmdButton(name), span(`program: ${demo.desc}`, "muted"));
-        print("also pwd, echo, date, history, resume, email, github, source. tab completes, ↑ ↓ recalls, ctrl+c stops a program, ctrl+` hides this panel.", "muted");
+        print(`also pwd, echo, date, history, resume, email, github, source. tab completes, ↑ ↓ recalls, ctrl+c stops a program, ctrl+\` hides this panel, ${MOD}p finds files.`, "muted");
       },
     },
 
@@ -547,19 +1097,18 @@
         const [pattern, scopeArg] = args.filter((a) => !a.startsWith("-"));
         if (!pattern) { printLine(span("usage: grep <text> [path]   try ", "muted"), cmdButton("grep pytorch"), " ", cmdButton("grep world")); return false; }
         const scope = scopeArg ? resolve(scopeArg) : HOME;
-        const needle = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "gi");
+        const needle = new RegExp(escapeRegExp(pattern), "gi");
         let matches = 0;
         const filesHit = new Set();
         for (const [abs, entry] of files) {
           if (entry.kind !== "doc" || !(abs === scope || abs.startsWith(scope + "/"))) continue;
           for (const block of entry.node.querySelectorAll("h3, h4, p, li, dt, dd")) {
             const text = block.textContent.replace(/\s+/g, " ").trim();
-            needle.lastIndex = 0;
-            const first = needle.exec(text);
-            if (!first) continue;
+            const index = text.search(needle);
+            if (index === -1) continue;
             matches++;
             filesHit.add(abs);
-            let from = Math.max(0, first.index - 40);
+            let from = Math.max(0, index - 40);
             if (from) from = text.indexOf(" ", from) + 1 || from;
             const snippet = (from ? "…" : "") + text.slice(from, from + 110) + (from + 110 < text.length ? "…" : "");
             const row = printLine(cmdButton(`open ${display(abs)}`, relative(abs)), span("  ", "muted"));
@@ -582,17 +1131,17 @@
       desc: "my latest commits, live from GitHub",
       async run(args, io) {
         const loading = print(`asking github for ${GITHUB_USER}'s latest commits…`, "muted");
-        const res = await fetch(`https://api.github.com/search/commits?q=author:${GITHUB_USER}&sort=author-date&order=desc&per_page=12`, {
-          signal: io.signal,
-          headers: { Accept: "application/vnd.github+json" },
-        });
-        loading.remove();
-        if (res.status === 403 || res.status === 429) {
+        let data;
+        try {
+          data = await fetchCommits(io.signal);
+        } catch (error) {
+          loading.remove();
+          if (!error.rateLimited) throw error;
           printLine(span("github's search limit for this connection is used up (10 a minute). try again shortly, or see ", "muted"), link(`https://github.com/${GITHUB_USER}`, `github.com/${GITHUB_USER}`));
           return false;
         }
-        if (!res.ok) throw new Error(`github api returned ${res.status}`);
-        const { total_count: total, items } = await res.json();
+        loading.remove();
+        const { total_count: total, items } = data;
         if (!items.length) { print("no public commits found.", "muted"); return; }
         print(`${total.toLocaleString()} public commits. the latest ${items.length}:`, "muted");
         const table = grid("act");
@@ -612,7 +1161,7 @@
       desc: "run a program from ~/bin",
       usage: "run <program> [args]",
       async run(args, io) {
-        const demo = demos[(args[0] || "").toLowerCase()];
+        const demo = demos[(args[0] || "").toLowerCase().replace(/\.js$/, "")];
         if (!demo) {
           const row = printLine(span(args[0] ? `run: no program named ${args[0]}. ` : "programs: ", args[0] ? "err" : "muted"));
           Object.keys(demos).forEach((name, i) => row.append(i ? " " : "", cmdButton(name)));
@@ -623,6 +1172,11 @@
       },
     },
 
+    code: {
+      desc: "open a file in the editor",
+      unlisted: true,
+      run(args) { return args.length ? openInEditor(args[0], "code") : (print("usage: code <file>", "muted"), false); },
+    },
     clear: { desc: "clear the terminal", run() { out.replaceChildren(); } },
     history: { desc: "commands you’ve run", unlisted: true, run() { historyList.forEach((cmd, i) => printLine(span(String(i + 1).padStart(4) + "  ", "muted"), cmdButton(cmd))); } },
     pwd: { desc: "print the current directory", unlisted: true, run() { print(cwd); } },
@@ -642,12 +1196,12 @@
     },
     sudo: { hidden: true, run() { print("rishabh is not in the sudoers file. this incident will be reported.", "err"); return false; } },
     rm: { hidden: true, run() { print("rm: permission denied. nice try.", "err"); return false; } },
-    vim: { hidden: true, run() { print("no editors here except the one above. (you'd never get out of vim anyway.)", "muted"); } },
+    vim: { hidden: true, run() { print("you're already in an editor. (and you'd never get out of vim.)", "muted"); } },
   };
 
   const ALIASES = {
     ll: ["ls", ["-l"]], la: ["ls", ["-l"]], dir: ["ls", []],
-    less: ["cat", []], more: ["cat", []], bat: ["cat", []], head: ["cat", []], type: ["cat", []], code: ["open", []],
+    less: ["cat", []], more: ["cat", []], bat: ["cat", []], head: ["cat", []], type: ["cat", []],
     man: ["help", []], cls: ["clear", []], log: ["activity", []],
     nano: ["vim", []], vi: ["vim", []], emacs: ["vim", []], nvim: ["vim", []],
   };
@@ -666,7 +1220,6 @@
 
   function demoFor(name) {
     if (demos[name]) return demos[name];
-    if (!name.includes("/")) return null;
     const entry = files.get(resolve(name));
     return entry?.kind === "exe" ? entry.demo : null;
   }
@@ -690,10 +1243,10 @@
     if (!first) return true;
     const name = first.toLowerCase();
     try {
-      const demo = demoFor(name) || (name === "run" && demos[(args[0] || "").toLowerCase()]);
-      if (demo) makeRoomForProgram();
+      const demo = demoFor(name);
+      if (demo || (name === "run" && demos[(args[0] || "").toLowerCase().replace(/\.js$/, "")])) makeRoomForProgram();
       const io = makeIO(args);
-      if (demoFor(name)) { await demo.run(io); return true; }
+      if (demo) { await demo.run(io); return true; }
       const [commandName, extraArgs] = ALIASES[name] || [name, []];
       const command = commands[commandName];
       if (command) return (await command.run([...extraArgs, ...args], io)) !== false;
@@ -701,7 +1254,7 @@
       const abs = resolve(first);
       if (dirs.has(abs)) { cwd = abs; renderPrompt(promptEl); return true; }       // zsh-style autocd
       if (files.has(abs)) return openInEditor(first, name);
-      const row = printLine(span(`command not found: ${first}`, "err"));
+      const row = printLine(span(`zsh: command not found: ${first}`, "err"));
       const names = [...Object.keys(commands).filter((n) => !commands[n].hidden), ...Object.keys(demos)];
       const [closest, distance] = names.map((n) => [n, editDistance(name, n)]).sort((a, b) => a[1] - b[1])[0];
       if (distance <= 2) row.append(span(" · did you mean ", "muted"), cmdButton(closest), span("?", "muted"));
@@ -729,7 +1282,12 @@
     }
     line.hidden = false;
     scrollToEnd();
-    if (!coarsePointer && panelOpen()) input.focus({ preventScroll: true });
+    if (!coarsePointer && panelVisible() && palette.hidden) input.focus({ preventScroll: true });
+  }
+
+  function runInTerminal(command) {
+    showTerminal();
+    exec(command);
   }
 
   // ------------------------------------------------------------------ completion and keys
@@ -803,23 +1361,27 @@
     }
   });
 
+  const VIEW_KEYS = { e: "explorer", f: "search", d: "run", g: "scm" };
+
   document.addEventListener("keydown", (e) => {
+    const mod = e.metaKey || e.ctrlKey;
+    const key = e.key.toLowerCase();
+    if (mod && key === "p") { e.preventDefault(); openPalette(e.shiftKey ? ">" : ""); return; }
+    if (mod && e.shiftKey && VIEW_KEYS[key]) { e.preventDefault(); showView(VIEW_KEYS[key]); return; }
     if (e.ctrlKey && e.key === "`") {
       e.preventDefault();
-      setPanelOpen(!panelOpen());
-      if (panelOpen()) input.focus({ preventScroll: true });
+      const show = !panelVisible();
+      setPanelVisible(show);
+      if (show) { setPanelTab("terminal"); input.focus({ preventScroll: true }); }
       return;
     }
-    if (e.key === "Escape" && document.body.classList.contains("drawer-open")) { setDrawer(false); return; }
-    if (running && ((e.ctrlKey && e.key.toLowerCase() === "c") || e.key === "Escape")) {
-      e.preventDefault();
-      running.abort();
-    }
+    if (running && ((e.ctrlKey && key === "c") || e.key === "Escape")) { e.preventDefault(); running.abort(); return; }
+    if (e.key === "Escape" && document.body.classList.contains("drawer-open")) setDrawer(false);
   });
 
   document.addEventListener("click", (e) => {
     const run = e.target.closest("[data-run]");
-    if (run) { e.preventDefault(); setPanelOpen(true); exec(run.dataset.run); return; }
+    if (run) { e.preventDefault(); runInTerminal(run.dataset.run); return; }
     const command = e.target.closest("[data-cmd]");
     if (command && panel.contains(command)) { e.preventDefault(); exec(command.dataset.cmd); return; }
     if (screen.contains(e.target) && !e.target.closest("a, button") && !String(getSelection()) && !line.hidden) {
@@ -829,7 +1391,12 @@
 
   // ------------------------------------------------------------------ start
   renderPrompt(promptEl);
-  if (narrow.matches) setPanelOpen(false);
-  printLine(span("type ", "muted"), cmdButton("help"), span(" to see what this terminal can do. files you open from here show up in the editor.", "muted"));
+  renderRunView();
+  if (narrow.matches) setPanelVisible(false);
+  printLine(
+    span("type ", "muted"), cmdButton("help"), span(", or try ", "muted"),
+    cmdButton("wildfire"), span(" · ", "muted"), cmdButton("graceful 16"), span(" · ", "muted"),
+    cmdButton("grep pytorch"), span(" · ", "muted"), cmdButton("activity"),
+  );
   openFile(pathFromHash() || ABOUT);
 })();
