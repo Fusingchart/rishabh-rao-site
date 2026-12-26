@@ -283,6 +283,11 @@ button { font: inherit; color: inherit; }
 .preview .kv span { display: inline-block; width: 5.5rem; font: 12.5px var(--mono); color: var(--fg-dim); }
 .preview .run { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; font: 13px var(--sans); color: #fff; background: var(--blue); border: 0; border-radius: 2px; cursor: pointer; }
 .preview .run:hover { background: #026ec1; }
+.preview .reach { display: flex; flex-wrap: wrap; gap: 8px; }
+.preview .action { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; font: 13px var(--sans); color: #fff; background: var(--blue); border: 0; border-radius: 2px; text-decoration: none; text-transform: inherit; cursor: pointer; }
+.preview .action:hover { background: #026ec1; text-decoration: none; }
+.preview .action--secondary { color: var(--fg); background: var(--input); }
+.preview .action--secondary:hover { background: #3c3c3c; }
 
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--border); }
 .pager a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 4px; text-decoration: none; }
@@ -465,4 +470,4 @@ a.status:hover, button.status:hover { background: rgb(255 255 255 / .12); }
 .content h4 { margin: 24px 0 8px; font: 600 1rem var(--sans); color: #f3f3f3; }
 .content .meta, .content .stack, .content .award { font: 12.5px/1.6 var(--mono); color: var(--fg-dim); }
 .content .lede { color: var(--fg-bright); }
-.content .run, .content .tip { display: none; }
+.content .run, .content .tip, .content [data-copy], .content .reach { display: none; }

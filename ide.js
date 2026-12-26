@@ -1384,6 +1384,15 @@
     if (run) { e.preventDefault(); runInTerminal(run.dataset.run); return; }
     const command = e.target.closest("[data-cmd]");
     if (command && panel.contains(command)) { e.preventDefault(); exec(command.dataset.cmd); return; }
+    const copy = e.target.closest("[data-copy]");
+    if (copy) {
+      const label = (copy.dataset.label ??= copy.textContent);
+      navigator.clipboard.writeText(copy.dataset.copy).then(
+        () => { copy.textContent = "Copied"; setTimeout(() => { copy.textContent = label; }, 1500); },
+        () => { copy.textContent = copy.dataset.copy; },
+      );
+      return;
+    }
     if (screen.contains(e.target) && !e.target.closest("a, button") && !String(getSelection()) && !line.hidden) {
       input.focus({ preventScroll: true });
     }
