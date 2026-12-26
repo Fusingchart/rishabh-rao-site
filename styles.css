@@ -272,7 +272,7 @@ button { font: inherit; color: inherit; }
 .preview .more li { margin: 10px 0; }
 .preview .tip { margin-top: 32px; padding: 2px 0 2px 14px; font-size: 13.5px; color: var(--fg-dim); border-left: 3px solid rgb(255 255 255 / .16); }
 .preview .bio { list-style: none; padding: 0; margin: 4px 0 8px; }
-.preview .bio li { margin: 0; padding: 10px 0; font-size: 1.04rem; border-bottom: 1px solid var(--border); }
+.preview .bio li { margin: 0; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .preview .bio li:first-child { border-top: 1px solid var(--border); }
 .preview .go { margin-left: 8px; font: 12.5px var(--mono); white-space: nowrap; }
 .preview .go::after { content: " →"; }
