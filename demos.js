@@ -1,5 +1,6 @@
-// Programs that live in ~/bin. terminal.js runs them with an `io` object:
-// io.args, io.signal, io.cols, io.print(text, cls), io.line(...parts), io.cmd(command, label),
+// Programs that live in ~/bin. ide.js runs them in the terminal panel with an `io` object:
+// io.args, io.signal, io.cols and io.rows (panel size in characters), io.print(text, cls),
+// io.line(...parts), io.node(el), io.cmd(command, label),
 // io.sleep(ms) and io.yield() (both reject with an AbortError on ctrl+c).
 (() => {
   "use strict";
@@ -67,6 +68,42 @@
     return sorted[Math.floor(q * (sorted.length - 1))];
   }
 
+  // One tick of the fire. Every burning cell may ignite each of its 8 neighbours: grass catches
+  // more easily than forest, downwind more easily than upwind, diagonals a little less. Then every
+  // burning cell burns down one step; a cell at zero is ash.
+  function spreadStep(f, rand) {
+    const { W, H, fuel, burn, burned, wx, wy } = f;
+    const windLen = Math.hypot(wx, wy);
+    const ignite = [];
+    for (let i = 0; i < burn.length; i++) {
+      if (!burn[i]) continue;
+      const x = i % W, y = (i / W) | 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+          const j = yy * W + xx;
+          if (!fuel[j] || burn[j] || burned[j]) continue;
+          const along = windLen ? (dx * wx + dy * wy) / (Math.hypot(dx, dy) * windLen) : 0;
+          const p = SPREAD[fuel[j]] * (1 + 1.3 * along) * (dx && dy ? 0.7 : 1);
+          if (rand() < Math.min(0.95, Math.max(0.02, p))) ignite.push(j);
+        }
+      }
+    }
+    let burning = 0, burnedNow = 0;
+    for (let i = 0; i < burn.length; i++) {
+      if (!burn[i]) continue;
+      if (--burn[i] === 0) { burned[i] = 1; burnedNow++; } else burning++;
+    }
+    for (const j of ignite) {
+      if (burn[j] || burned[j]) continue;
+      burn[j] = BURN_STEPS[fuel[j]];
+      burning++;
+    }
+    return { burning, burnedNow };
+  }
+
   async function wildfire(io) {
     const parsed = parseFlags(io.args, ["wind", "seed"]);
     if (parsed.error) return usageError(io, parsed.error, wildfire.usage);
@@ -76,10 +113,9 @@
     if (seedResult.error) return usageError(io, seedResult.error, wildfire.usage);
 
     const W = Math.max(24, Math.min(io.cols - 1, 96));
-    const H = W < 48 ? 12 : W < 72 ? 16 : 20;
+    const H = Math.max(8, Math.min(io.rows - 6, W < 48 ? 12 : 20));
     const rand = mulberry32(seedResult.seed);
     const [wx, wy] = WIND[windName];
-    const windLen = Math.hypot(wx, wy);
 
     const noise = smoothNoise(W, H, rand);
     const lakeLevel = quantile(noise, 0.12), treeLine = quantile(noise, 0.55);
@@ -139,47 +175,24 @@
       status.textContent = `step ${step} · burning ${burning} · burned ${burnedCount} of ${fuelCells} cells`;
     };
 
+    const fire = { W, H, fuel, burn, burned, wx, wy };
     let step = 0, burnedCount = 0, burning = 1;
     draw(step, burning, burnedCount);
     while (burning > 0 && step < 600) {
       await io.sleep(70);
       step++;
-      const ignite = [];
-      for (let i = 0; i < burn.length; i++) {
-        if (!burn[i]) continue;
-        const x = i % W, y = (i / W) | 0;
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            if (!dx && !dy) continue;
-            const xx = x + dx, yy = y + dy;
-            if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
-            const j = yy * W + xx;
-            if (!fuel[j] || burn[j] || burned[j]) continue;
-            const along = windLen ? (dx * wx + dy * wy) / (Math.hypot(dx, dy) * windLen) : 0;
-            const p = Math.min(0.95, Math.max(0.02, SPREAD[fuel[j]] * (1 + 1.3 * along) * (dx && dy ? 0.7 : 1)));
-            if (rand() < p) ignite.push(j);
-          }
-        }
-      }
-      burning = 0;
-      for (let i = 0; i < burn.length; i++) {
-        if (!burn[i]) continue;
-        if (--burn[i] === 0) { burned[i] = 1; burnedCount++; } else burning++;
-      }
-      for (const j of ignite) {
-        if (burn[j] || burned[j]) continue;
-        burn[j] = BURN_STEPS[fuel[j]];
-        burning++;
-      }
+      const result = spreadStep(fire, rand);
+      burning = result.burning;
+      burnedCount += result.burnedNow;
       draw(step, burning, burnedCount);
     }
 
     const pct = Math.round((100 * burnedCount) / fuelCells);
     io.print(`burned out after ${step} steps: ${burnedCount} of ${fuelCells} burnable cells (${pct}%).`);
     io.line(
-      "this is a toy (random spread pushed by wind). the real model learns spread from satellite data: ",
-      io.cmd("cat ~/research/wildfire.md"),
-      " · again: ",
+      "a toy, not a forecast. the real model: ",
+      io.cmd("open ~/research/wildfire.md", "research/wildfire.md"),
+      " · again with another wind: ",
       io.cmd(`wildfire --wind ${windName === "e" ? "nw" : "e"}`),
     );
   }
@@ -313,7 +326,7 @@
     io.print(`edge differences: ${diffs.join(" ")}  ${distinct ? "✓ all different" : "✗ repeated"}`, distinct ? "ok" : "err");
     io.line(
       "my c program did this for all 1,346,023 trees up to 20 vertices: ",
-      io.cmd("cat ~/projects/graceful-tree.md"),
+      io.cmd("open ~/projects/graceful-tree.md", "projects/graceful-tree.md"),
       n < 20 ? " · bigger: " : " · another: ",
       io.cmd(`graceful ${Math.min(20, n + 4)}`),
     );
@@ -325,8 +338,29 @@
     io.print(`usage: ${usage}`, "muted");
   }
 
+  // `source` is shown in the editor next to the run button; `related` is the write-up it comes from.
   window.rrDemos = {
-    wildfire: { run: wildfire, usage: wildfire.usage, date: "2026-08", desc: "toy wildfire spread with wind (ctrl+c stops it)" },
-    graceful: { run: graceful, usage: graceful.usage, date: "2026-08", desc: "search a random tree for a graceful labeling" },
+    wildfire: {
+      run: wildfire,
+      usage: wildfire.usage,
+      example: "wildfire --wind ne",
+      date: "2026-08",
+      desc: "toy wildfire spread with wind (ctrl+c stops it)",
+      about: "A cellular automaton on random terrain: grass, forest, and water or rock that never burns. Each step, every burning cell may light its neighbours, more easily downwind and in grass than in forest. It shows the idea of spread prediction; it doesn’t predict anything.",
+      related: "research/wildfire.md",
+      sourceTitle: "the spread rule",
+      source: spreadStep,
+    },
+    graceful: {
+      run: graceful,
+      usage: graceful.usage,
+      example: "graceful 16",
+      date: "2026-08",
+      desc: "search a random tree for a graceful labeling",
+      about: "Picks a random tree and searches for a graceful labeling: number its n vertices 0 to n−1 so the n−1 edge differences are all different. The search places the largest unused difference first, because big differences are the scarce ones. The C version of this checked all 1,346,023 trees up to 20 vertices.",
+      related: "projects/graceful-tree.md",
+      sourceTitle: "the search",
+      source: searchGraceful,
+    },
   };
 })();
