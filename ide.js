@@ -263,7 +263,6 @@
       if (tag === "H3") lines.push(`# ${flat(child)}`);
       else if (tag === "H4") { gap(); lines.push(`## ${flat(child)}`); }
       else if (tag === "UL" || tag === "OL") [...child.children].forEach((li, i) => lines.push(`${tag === "OL" ? `${i + 1}.` : "-"} ${flat(li)}`));
-      else if (tag === "DL") child.querySelectorAll("dt").forEach((dt) => lines.push(`- **${dt.textContent.trim()}**: ${dt.nextElementSibling.textContent.trim()}`));
       else if (cls.contains("stack")) lines.push(child.textContent.split("·").map((s) => "`" + s.trim() + "`").join(" "));
       else if (cls.contains("meta")) lines.push(`*${flat(child)}*`);
       else if (cls.contains("award")) lines.push(`> **${flat(child)}**`);
@@ -414,7 +413,7 @@
   // Scroll to the first place a search term appears, and mark it.
   function revealMatch(term) {
     const needle = new RegExp(escapeRegExp(term), "gi");
-    const blocks = docEl.querySelectorAll(".preview h3, .preview h4, .preview p, .preview li, .preview dd, .code-row");
+    const blocks = docEl.querySelectorAll(".preview h3, .preview h4, .preview p, .preview li, .code-row");
     // `search` ignores lastIndex, so `matchAll` below always starts from 0.
     const block = [...blocks].find((b) => b.textContent.search(needle) !== -1);
     if (!block) return;
@@ -586,7 +585,7 @@
     for (const [abs, entry] of files) {
       if (entry.kind !== "doc") continue;
       const hits = [];
-      for (const block of entry.node.querySelectorAll("h3, h4, p, li, dt, dd")) {
+      for (const block of entry.node.querySelectorAll("h3, h4, p, li")) {
         const text = block.textContent.replace(/\s+/g, " ").trim();
         const index = text.search(needle);
         if (index !== -1) hits.push({ text, index });
@@ -1101,7 +1100,7 @@
         const filesHit = new Set();
         for (const [abs, entry] of files) {
           if (entry.kind !== "doc" || !(abs === scope || abs.startsWith(scope + "/"))) continue;
-          for (const block of entry.node.querySelectorAll("h3, h4, p, li, dt, dd")) {
+          for (const block of entry.node.querySelectorAll("h3, h4, p, li")) {
             const text = block.textContent.replace(/\s+/g, " ").trim();
             const index = text.search(needle);
             if (index === -1) continue;

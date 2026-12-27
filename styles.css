@@ -270,9 +270,6 @@ button { font: inherit; color: inherit; }
 .preview li { margin: 5px 0; }
 .preview .pubs i { color: var(--fg-dim); }
 .preview .more li { margin: 10px 0; }
-.preview .spec { display: grid; grid-template-columns: 7.5rem 1fr; gap: 6px 16px; margin: 0 0 14px; }
-.preview .spec dt { font: 12.5px/1.75 var(--mono); color: var(--fg-dim); }
-.preview .spec dd { margin: 0; }
 .preview .honors { list-style: none; padding: 0; }
 .preview .honors li { display: flex; justify-content: space-between; gap: 18px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .preview .honors b { font-weight: 500; color: var(--fg-bright); }
@@ -441,8 +438,6 @@ a.status:hover, button.status:hover { background: rgb(255 255 255 / .12); }
   .preview { padding: 4px 18px 36px; font-size: 14.5px; }
   .preview .doc h3 { font-size: 1.8rem; }
   .preview .doc--about h3 { font-size: 2.5rem; }
-  .preview .spec { grid-template-columns: 1fr; gap: 0; }
-  .preview .spec dd { margin-bottom: 10px; }
   .preview .honors li { flex-direction: column; gap: 0; }
   .preview .honors span { text-align: left; }
   .pager { grid-template-columns: 1fr; }
