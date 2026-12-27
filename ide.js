@@ -260,7 +260,6 @@
     const flat = (node) => inlineMarkdown(node).replace(/\s+/g, " ").trim();
     for (const child of article.children) {
       const tag = child.tagName, cls = child.classList;
-      if (cls.contains("tip")) continue;
       if (tag === "H3") lines.push(`# ${flat(child)}`);
       else if (tag === "H4") { gap(); lines.push(`## ${flat(child)}`); }
       else if (tag === "UL" || tag === "OL") [...child.children].forEach((li, i) => lines.push(`${tag === "OL" ? `${i + 1}.` : "-"} ${flat(li)}`));

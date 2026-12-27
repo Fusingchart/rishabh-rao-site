@@ -270,7 +270,6 @@ button { font: inherit; color: inherit; }
 .preview li { margin: 5px 0; }
 .preview .pubs i { color: var(--fg-dim); }
 .preview .more li { margin: 10px 0; }
-.preview .tip { margin-top: 32px; padding: 2px 0 2px 14px; font-size: 13.5px; color: var(--fg-dim); border-left: 3px solid rgb(255 255 255 / .16); }
 .preview .spec { display: grid; grid-template-columns: 7.5rem 1fr; gap: 6px 16px; margin: 0 0 14px; }
 .preview .spec dt { font: 12.5px/1.75 var(--mono); color: var(--fg-dim); }
 .preview .spec dd { margin: 0; }
@@ -470,4 +469,4 @@ a.status:hover, button.status:hover { background: rgb(255 255 255 / .12); }
 .content h4 { margin: 24px 0 8px; font: 600 1rem var(--sans); color: #f3f3f3; }
 .content .meta, .content .stack, .content .award { font: 12.5px/1.6 var(--mono); color: var(--fg-dim); }
 .content .lede { color: var(--fg-bright); }
-.content .run, .content .tip, .content [data-copy], .content .reach { display: none; }
+.content .run, .content [data-copy], .content .reach { display: none; }
