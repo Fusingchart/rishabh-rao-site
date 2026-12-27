@@ -266,6 +266,7 @@
       else if (cls.contains("stack")) lines.push(child.textContent.split("·").map((s) => "`" + s.trim() + "`").join(" "));
       else if (cls.contains("meta")) lines.push(`*${flat(child)}*`);
       else if (cls.contains("award")) lines.push(`> **${flat(child)}**`);
+      else if (tag === "FIGURE") lines.push(`![${flat(child.querySelector("figcaption"))}](${child.querySelector("img")?.getAttribute("src") ?? child.dataset.name})`);
       else if (flat(child)) lines.push(flat(child));
       else continue;
       gap();
