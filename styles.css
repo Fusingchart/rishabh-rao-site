@@ -1,6 +1,7 @@
 /* Colours follow VS Code's default "Dark Modern" theme. */
 :root {
   --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --display: "Space Grotesk", var(--sans);
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --chrome: #181818;       /* title bar, activity bar, side bar, panel, status bar */
@@ -65,7 +66,7 @@ button { font: inherit; color: inherit; }
   border-bottom: 1px solid var(--border);
 }
 .titlebar__menu { display: none; }
-.titlebar__name { justify-self: start; font: 600 13px/1 var(--sans); letter-spacing: -0.005em; color: var(--fg-bright); text-decoration: none; text-transform: lowercase; white-space: nowrap; }
+.titlebar__name { justify-self: start; font: 700 14px/1 var(--display); letter-spacing: -0.01em; color: var(--fg-bright); text-decoration: none; text-transform: lowercase; white-space: nowrap; }
 .command-center {
   position: relative;
   justify-self: center;
@@ -252,9 +253,9 @@ button { font: inherit; color: inherit; }
 
 /* markdown preview: VS Code's preview layout, the site's own type */
 .preview { max-width: 800px; margin: 0 auto; padding: 4px 44px 48px; font: 15px/1.7 var(--sans); color: var(--fg); text-transform: lowercase; }
-.preview .doc h3 { margin: 20px 0 10px; padding-bottom: .3em; font: 600 2rem/1.2 var(--sans); letter-spacing: -0.025em; color: #f3f3f3; border-bottom: 1px solid rgb(255 255 255 / .12); }
+.preview .doc h3 { margin: 20px 0 10px; padding-bottom: .3em; font: 700 2rem/1.2 var(--display); letter-spacing: -0.03em; color: #f3f3f3; border-bottom: 1px solid rgb(255 255 255 / .12); }
 .preview .doc--about h3 { font-size: 3.1rem; }
-.preview h4 { margin: 28px 0 8px; font: 600 1.05rem/1.3 var(--sans); color: #f3f3f3; }
+.preview h4 { margin: 28px 0 8px; font: 700 1.1rem/1.3 var(--display); letter-spacing: -0.01em; color: #f3f3f3; }
 .preview p { margin: 0 0 14px; }
 .preview a { text-decoration: none; }
 .preview a:hover { text-decoration: underline; }
@@ -348,7 +349,7 @@ button { font: inherit; color: inherit; }
 
 /* empty editor */
 .watermark { text-align: center; color: var(--fg-dim); }
-.watermark__name { margin: 0 0 32px; font: 600 60px/1 var(--sans); letter-spacing: -0.035em; color: rgb(255 255 255 / .07); text-transform: lowercase; }
+.watermark__name { margin: 0 0 32px; font: 700 60px/1 var(--display); letter-spacing: -0.03em; color: rgb(255 255 255 / .07); text-transform: lowercase; }
 .watermark__keys { display: grid; grid-template-columns: auto auto; gap: 12px 14px; margin: 0; }
 .watermark__keys dt { text-align: right; }
 .watermark__keys dd { margin: 0; text-align: left; }
@@ -487,9 +488,9 @@ a.status:hover, button.status:hover { background: rgb(255 255 255 / .12); }
 /* ------------------------------------------------------------------ without JavaScript: one plain page */
 .content { max-width: 720px; margin: 0 auto; padding: 32px 24px 80px; font: 15px/1.7 var(--sans); color: var(--fg); }
 .content .doc { padding: 32px 0; border-bottom: 1px solid var(--border); }
-.content h3 { margin: 0 0 8px; font: 600 1.9rem/1.2 var(--sans); letter-spacing: -0.025em; color: #f3f3f3; }
+.content h3 { margin: 0 0 8px; font: 700 1.9rem/1.2 var(--display); letter-spacing: -0.03em; color: #f3f3f3; }
 .content .doc--about h3 { font-size: 3rem; }
-.content h4 { margin: 24px 0 8px; font: 600 1rem var(--sans); color: #f3f3f3; }
+.content h4 { margin: 24px 0 8px; font: 700 1.05rem var(--display); letter-spacing: -0.01em; color: #f3f3f3; }
 .content .meta, .content .stack, .content .award { font: 12.5px/1.6 var(--mono); color: var(--fg-dim); }
 .content .lede { color: var(--fg-bright); }
 .content .run, .content [data-copy], .content .reach { display: none; }
