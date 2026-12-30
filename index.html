@@ -5,12 +5,12 @@
   <script>document.documentElement.classList.add("js");</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>rishabh rao</title>
-  <meta name="description" content="Rishabh Rao — 10th grader who writes ML research code, robot software, and exhaustive searches. Browse it like a code editor.">
+  <meta name="description" content="Rishabh Rao’s research and projects, laid out like a code editor.">
   <link rel="canonical" href="https://rishrao.com/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://rishrao.com/">
   <meta property="og:title" content="rishabh rao">
-  <meta property="og:description" content="Research, projects, and robotics, laid out like a code editor, with two programs you can run.">
+  <meta property="og:description" content="Rishabh Rao’s research and projects. You can browse it like a code editor and run two small programs.">
   <meta name="theme-color" content="#181818">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23181818'/><text x='12' y='42' font-family='monospace' font-size='30' fill='%230078d4'>&gt;_</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -144,11 +144,11 @@
     </article>
 
     <article class="doc" id="research/stanford-aimi.md" data-path="research/stanford-aimi.md" data-date="2025-06">
-      <h3>A heart model that knows when it’s unsure</h3>
+      <h3>Heart ultrasound research</h3>
       <p class="meta">Student researcher · Stanford Center for AI in Medicine &amp; Imaging · Jun 2025 – present</p>
-      <p class="lede">Built a model that estimates how well a child’s heart pumps (ejection fraction) from ultrasound video, and says how sure it is.</p>
+      <p class="lede">I built a model that watches an ultrasound video of a child’s heart and estimates its ejection fraction, the share of blood the heart pumps out with each beat. It also says how sure it is.</p>
       <h4>How</h4>
-      <p>A U-Net segments the heart in every frame, with a second head that predicts per-pixel variance; five of them train as a deep ensemble. Sending the 20% least-certain videos to a clinician cut mean error by 0.8–1.1 EF points at every level of simulated handheld-ultrasound degradation. Run zero-shot on 490 adult patients, the same uncertainty flagged poor-quality scans (AUROC 0.73).</p>
+      <p>A U-Net outlines the heart in every frame. It has a second output that predicts how uncertain it is about each pixel, and five of these networks are trained together as a deep ensemble. Sending the 20% of videos it was least sure about to a clinician cut the average error by 0.8 to 1.1 EF points, at every level of simulated handheld-ultrasound quality loss. I also ran it on 490 adult patients without retraining, and the same uncertainty picked out the poor-quality scans (AUROC 0.73).</p>
       <figure class="fig" data-name="ef-pipeline.svg">
         <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 200" role="img" aria-label="Ultrasound video goes into five U-Nets, which give an ejection fraction and how sure they are. The most certain 80% of videos are reported; the least certain 20% go to a clinician.">
           <rect class="box" x="0" y="65" width="140" height="70" rx="6"/>
@@ -160,7 +160,7 @@
           <rect class="box" x="190" y="50" width="210" height="100" rx="6"/>
           <text class="t-strong" x="295" y="84" text-anchor="middle">U-Net × 5</text>
           <text class="t-dim" x="295" y="106" text-anchor="middle">each outlines the heart</text>
-          <text class="t-dim" x="295" y="124" text-anchor="middle">and its per-pixel uncertainty</text>
+          <text class="t-dim" x="295" y="124" text-anchor="middle">and how unsure it is per pixel</text>
           <path class="wire" d="M420 100 H448"/><polygon class="tip" points="456,100 447,95 447,105"/>
           <rect class="box" x="456" y="65" width="150" height="70" rx="6"/>
           <text class="t-strong" x="531" y="96" text-anchor="middle">Ejection fraction</text>
@@ -174,29 +174,29 @@
           <text class="t-warn" x="715" y="151" text-anchor="middle">Least certain 20%</text>
           <text class="t-dim" x="715" y="169" text-anchor="middle">sent to a clinician</text>
         </svg></div>
-        <figcaption>How the model works. Five U-Nets each outline the heart and estimate how unsure they are about every pixel. The videos it is least sure about go to a clinician instead of being reported.</figcaption>
+        <figcaption>How the model works. Five U-Nets each outline the heart and estimate how unsure they are about every pixel. The videos it’s least sure about go to a clinician, and the rest are reported.</figcaption>
       </figure>
-      <p>I also added Monte Carlo dropout to VoxelMorph, an unsupervised cardiac motion-tracking network. It produced 10× fewer physically impossible (folded) deformations, and expert segmentations showed its uncertainty tracks heart motion, not error.</p>
+      <p>I also added Monte Carlo dropout to VoxelMorph, a network that learns to track how the heart moves between frames without labeled examples. With dropout it made 10 times fewer folds, which are warps that can’t physically happen. When I compared it with expert segmentations, its uncertainty followed how much the heart was moving rather than how wrong it was.</p>
       <figure class="fig" data-name="folding.svg">
-        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 240" role="img" aria-label="Two warped grids. On the left the grid stretches smoothly. On the right one point has moved past its neighbour, so two cells cross over themselves.">
+        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 240" role="img" aria-label="Two warped grids. On the left the grid stretches smoothly. On the right one point has moved past its neighbor, so two cells cross over themselves.">
           <path class="grid" d="M151.9 38.5 L189.9 38.7 L227.9 36.1 L265.9 32.2 L303.9 29.4 M154.8 76.5 L192.8 76.7 L230.8 74.1 L268.8 70.2 L306.8 67.4 M154.0 114.5 L192.0 114.7 L230.0 112.1 L268.0 108.2 L306.0 105.4 M150.2 152.5 L188.2 152.7 L226.2 150.1 L264.2 146.2 L302.2 143.4 M146.2 190.5 L184.2 190.7 L222.2 188.1 L260.2 184.2 L298.2 181.4 M151.9 38.5 L154.8 76.5 L154.0 114.5 L150.2 152.5 L146.2 190.5 M189.9 38.7 L192.8 76.7 L192.0 114.7 L188.2 152.7 L184.2 190.7 M227.9 36.1 L230.8 74.1 L230.0 112.1 L226.2 150.1 L222.2 188.1 M265.9 32.2 L268.8 70.2 L268.0 108.2 L264.2 146.2 L260.2 184.2 M303.9 29.4 L306.8 67.4 L306.0 105.4 L302.2 143.4 L298.2 181.4"/>
           <path class="fold" d="M550.8 74.1 L588.8 70.2 L588.0 108.2 L606.0 122.1 Z M606.0 122.1 L588.0 108.2 L584.2 146.2 L546.2 150.1 Z"/>
           <path class="grid" d="M471.9 38.5 L509.9 38.7 L547.9 36.1 L585.9 32.2 L623.9 29.4 M474.8 76.5 L512.8 76.7 L550.8 74.1 L588.8 70.2 L626.8 67.4 M474.0 114.5 L512.0 114.7 L606.0 122.1 L588.0 108.2 L626.0 105.4 M470.2 152.5 L508.2 152.7 L546.2 150.1 L584.2 146.2 L622.2 143.4 M466.2 190.5 L504.2 190.7 L542.2 188.1 L580.2 184.2 L618.2 181.4 M471.9 38.5 L474.8 76.5 L474.0 114.5 L470.2 152.5 L466.2 190.5 M509.9 38.7 L512.8 76.7 L512.0 114.7 L508.2 152.7 L504.2 190.7 M547.9 36.1 L550.8 74.1 L606.0 122.1 L546.2 150.1 L542.2 188.1 M585.9 32.2 L588.8 70.2 L588.0 108.2 L584.2 146.2 L580.2 184.2 M623.9 29.4 L626.8 67.4 L626.0 105.4 L622.2 143.4 L618.2 181.4"/>
           <text x="227" y="226" text-anchor="middle">Normal: the grid stretches and shifts</text>
           <text x="547" y="226" text-anchor="middle">Folded: the grid crosses itself</text>
         </svg></div>
-        <figcaption>What a fold is (schematic). VoxelMorph tracks heart motion by warping a grid from one frame to the next. A fold (red) would mean tissue passing through other tissue, which can’t happen. Adding Monte Carlo dropout cut folds tenfold.</figcaption>
+        <figcaption>What a fold is (schematic). VoxelMorph tracks heart motion by warping a grid from one frame to the next. A fold, in red, would mean tissue passing through other tissue, which can’t happen in a real heart.</figcaption>
       </figure>
       <p class="stack">Python · PyTorch · U-Net · deep ensembles · MC dropout</p>
       <p class="links"><span class="note">Manuscript in preparation</span> <a href="https://github.com/Fusingchart/FlowMorphUncertainty" target="_blank" rel="noopener">code ↗</a></p>
     </article>
 
     <article class="doc" id="research/prediction-markets.md" data-path="research/prediction-markets.md" data-date="2026-06">
-      <h3>Beating the prediction-market price</h3>
+      <h3>Prediction markets</h3>
       <p class="meta">Co-author, 4-student team · Logit Labs · Jun 2026 – present</p>
-      <p class="lede">Can a model predict how events turn out better than the people betting on them? Ours can.</p>
+      <p class="lede">With three teammates, I’m testing whether a model can forecast how events turn out better than the prices on Polymarket.</p>
       <h4>How</h4>
-      <p>I built most of the pipeline: 1.3 billion Polymarket trades across 2.7 million contracts, evaluated walk-forward so no model ever trains on the future. Our XGBoost model forecast outcomes better than the market price itself (3.3% lower Brier score). Seven pretrained time-series foundation models did not.</p>
+      <p>I built most of the pipeline. It covers 1.3 billion Polymarket trades on 2.7 million contracts, and we test walk-forward, so a model is never trained on data from after the period it’s tested on. Our XGBoost model forecast outcomes better than the market price did (3.3% lower Brier score, where lower is better). The seven pretrained time-series foundation models we tried did not.</p>
       <figure class="fig" data-name="walk-forward.svg">
         <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 214" role="img" aria-label="Four rounds of walk-forward evaluation. Each round trains on everything before its test period, then is tested on the period right after.">
           <rect class="train" x="560" y="22" width="14" height="14" rx="2"/><text x="580" y="34">Train</text>
@@ -208,11 +208,11 @@
           <path class="wire" d="M90 192 H762"/><polygon class="tip" points="772,192 763,187 763,197"/>
           <text class="t-dim" x="772" y="211" text-anchor="end">time</text>
         </svg></div>
-        <figcaption>Walk-forward evaluation (schematic). Each round trains only on data from before its test period, so no model is ever scored on a future it has already seen.</figcaption>
+        <figcaption>Walk-forward testing (schematic). Each round trains only on data from before its test period, so a model is never scored on a future it has already seen.</figcaption>
       </figure>
       <h4>Papers</h4>
       <ol class="pubs">
-        <li>L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar. “MarketGPR: Extracting Real-Time Geopolitical Risk from Prediction Markets.” <i>IEEE conference, accepted, to appear.</i> Turns market prices into a daily, country-level geopolitical-risk index that tracks the standard newspaper-based one.</li>
+        <li>L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar. “MarketGPR: Extracting Real-Time Geopolitical Risk from Prediction Markets.” <i>IEEE conference, accepted, to appear.</i> It turns market prices into a daily geopolitical-risk index for each country, which follows the standard index built from newspapers.</li>
         <li>L. Ma, H. Zhang, <b>R. Rao</b>, M. Pawar. “Learning to Forecast Event Outcomes from Prediction Market Time Series.” <i>AAAI 2027 Workshop on AI for Time Series, under review.</i></li>
       </ol>
       <p class="stack">Python · XGBoost · walk-forward evaluation</p>
@@ -221,11 +221,11 @@
     <article class="doc" id="research/stream-health.md" data-path="research/stream-health.md" data-date="2026-08">
       <h3>Forecasting stream health</h3>
       <p class="meta">Student researcher · for Sno-King Watershed Council · Aug 2026 – present</p>
-      <p class="lede">Pitched a local watershed council on forecasting its streams, then built the model.</p>
+      <p class="lede">I proposed a model to the Sno-King Watershed Council that forecasts the health of its streams, and then I built it.</p>
       <h4>How</h4>
-      <p>The data is 11 years of volunteer monitoring: 5,600+ samples from 160+ sites. Random-forest and ridge-regression models forecast what the next visit will measure. On held-out recent visits they cut error versus baseline by 35% for water temperature (MAE 1.46 °C) and 22% for dissolved oxygen.</p>
+      <p>The data comes from 11 years of volunteer monitoring, with more than 5,600 samples from over 160 sites. Random-forest and ridge-regression models forecast what the next visit to a site will measure. On recent visits held out from training, they had 35% less error than the baseline for water temperature (off by 1.46 °C on average) and 22% less for dissolved oxygen.</p>
       <figure class="fig" data-name="stream-error.svg">
-        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 160" role="img" aria-label="Average forecast error. Water temperature: baseline 2.25 degrees C, model 1.46. Dissolved oxygen: baseline 0.91 milligrams per litre, model 0.71.">
+        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 160" role="img" aria-label="Average forecast error. Water temperature: baseline 2.25 degrees C, model 1.46. Dissolved oxygen: baseline 0.91 milligrams per liter, model 0.71.">
           <text class="t-strong" x="0" y="18">Water temperature <tspan class="t-dim">(°C)</tspan></text>
           <text class="t-dim" x="0" y="58">Baseline</text><rect class="bar" x="72" y="42" width="250" height="22" rx="3"/><text class="num" x="330" y="58">2.25</text>
           <text class="t-dim" x="0" y="96">Model</text><rect class="bar bar--model" x="72" y="80" width="162" height="22" rx="3"/><text class="num" x="242" y="96">1.46</text>
@@ -235,7 +235,7 @@
           <text class="t-dim" x="400" y="96">Model</text><rect class="bar bar--model" x="472" y="80" width="195" height="22" rx="3"/><text class="num" x="675" y="96">0.71</text>
           <text class="t-accent" x="472" y="136">22% less error</text>
         </svg></div>
-        <figcaption>Average error forecasting the next visit, on held-out visits from 2025 to April 2026. The baseline predicts each site’s usual value for that time of year. Numbers from the project’s evaluation results.</figcaption>
+        <figcaption>Average error when forecasting the next visit, on held-out visits from 2025 to April 2026. The baseline guesses each site’s usual value for that time of year.</figcaption>
       </figure>
       <p class="stack">Python · scikit-learn · random forest · ridge regression</p>
       <p class="links"><a href="https://github.com/Fusingchart/watershed_model" target="_blank" rel="noopener">code ↗</a></p>
@@ -244,21 +244,21 @@
     <article class="doc" id="research/wildfire.md" data-path="research/wildfire.md" data-date="2026-08">
       <h3>Wildfire spread in Washington</h3>
       <p class="meta">Independent research · Aug 2026 – present</p>
-      <p class="lede">A published wildfire AI trained on California fires does no better than a coin flip in Washington. I found out why, then built one that works.</p>
+      <p class="lede">A published wildfire model trained on California fires did about as well as a coin flip in Washington. I worked out why, and then built a model from Washington data.</p>
       <h4>How</h4>
-      <p>WILDFIRE-FM scored a median AUROC of 0.48 across 301 Washington forecasts, because its output barely changes when its input does.</p>
+      <p>WILDFIRE-FM had a median AUROC of 0.48 across 301 Washington forecasts, where 0.5 is a coin flip. Its output barely changes when its input does.</p>
       <figure class="fig">
         <a href="figures/wildfire-wa-vs-ca.webp" target="_blank" rel="noopener"><img src="figures/wildfire-wa-vs-ca.webp" width="1800" height="546" loading="lazy" alt="Three charts comparing WILDFIRE-FM in Washington and California: its output pattern is nearly identical in both, but its AUROC is near chance in Washington (median 0.48) and high in California (median 0.80), because California fires burn where people live."></a>
-        <figcaption>WILDFIRE-FM’s forecast barely changes over time and mostly follows where people live. California’s fires happen near people, so that looks like skill there (median AUROC 0.80). Washington’s don’t (0.48; a coin flip is 0.5).</figcaption>
+        <figcaption>WILDFIRE-FM’s forecast barely changes over time and mostly follows where people live. In California, fires happen near people, so that looks like skill (median AUROC 0.80). In Washington they don’t, and it scores 0.48.</figcaption>
       </figure>
-      <p>So I built the data it was missing: a 2018–2025 Washington fire-progression dataset from VIIRS satellite detections, HRRR weather and LANDFIRE fuels that recovers 91% of NASA-mapped fires. A U-Net spread model trained on it beats the persistence baseline on newly burned area in 7 of 8 held-out seasons.</p>
+      <p>So I built a Washington dataset of how fires grew from 2018 to 2025, using VIIRS satellite fire detections, HRRR weather and LANDFIRE fuel maps. It recovers 91% of the fires NASA mapped. A U-Net spread model trained on it beats the persistence baseline on newly burned area in 7 of 8 held-out seasons.</p>
       <figure class="fig fig--narrow">
         <a href="figures/wildfire-seasons.webp" target="_blank" rel="noopener"><img src="figures/wildfire-seasons.webp" width="1754" height="1238" loading="lazy" alt="Bar chart of F1 on newly ignited cells for held-out seasons 2018 to 2025. The model beats the persistence baseline every year except 2020; mean 0.227 versus 0.180."></a>
-        <figcaption>Each pair of bars is a season the model never trained on. It beats persistence (fire carried forward) in 7 of 8; the miss is 2020, the Labor Day windstorm.</figcaption>
+        <figcaption>Each pair of bars is a season the model never trained on. Persistence just assumes the fire stays where it is. The model beats it in 7 of 8 seasons, and the one miss is 2020, the year of the Labor Day windstorm.</figcaption>
       </figure>
       <figure class="fig">
         <a href="figures/wildfire-fire-122.webp" target="_blank" rel="noopener"><img src="figures/wildfire-fire-122.webp" width="1800" height="596" loading="lazy" alt="Four maps of one fire in September 2025: what was burning, WILDFIRE-FM's forecast spread across a wide area, this model's forecast around the actual fire, and what burned over the next 12 hours."></a>
-        <figcaption>One 2025 fire. From left: what was burning when the forecast was made, WILDFIRE-FM’s forecast, this model’s forecast, and what actually burned over the next 12 hours. This is one of the clearer cases; the chart above is the overall result.</figcaption>
+        <figcaption>One 2025 fire. From left: what was burning when the forecast was made, WILDFIRE-FM’s forecast, my model’s forecast, and what actually burned over the next 12 hours. This is one of the clearer cases, and the chart above shows the overall result.</figcaption>
       </figure>
       <p class="stack">Python · PyTorch · U-Net · VIIRS · HRRR · LANDFIRE</p>
       <p class="links"><button type="button" class="run" data-run="wildfire">▶ run a toy version</button> <a href="https://github.com/Fusingchart/wssef-wildfire" target="_blank" rel="noopener">code ↗</a></p>
@@ -267,10 +267,10 @@
     <article class="doc" id="projects/reliefeelable.md" data-path="projects/reliefeelable.md" data-date="2024-01">
       <h3>Reliefeelable</h3>
       <p class="meta">Founder &amp; lead developer · 2024 – present</p>
-      <p class="lede">Turns paintings and photos into 3D-printed reliefs so blind and low-vision visitors can explore art by touch.</p>
+      <p class="lede">Reliefeelable turns paintings and photos into 3D-printed reliefs, so blind and low-vision visitors can explore art by touch.</p>
       <h4>How</h4>
-      <p>Monocular depth estimation (Intel DPT) gives the shape; Canny edge detection sharpens the outlines a finger needs to find; the combined height map is exported as an STL model and printed.</p>
-      <p>Exhibited at Bainbridge Island Museum of Art and Arts Lancaster. Covered by GeekWire and 425 Magazine.</p>
+      <p>A depth-estimation model (Intel DPT) works out the shape from a single image, and Canny edge detection sharpens the outlines a finger needs to find. The two are combined into a height map, which is exported as an STL file and printed.</p>
+      <p>The prints have been shown at the Bainbridge Island Museum of Art and Arts Lancaster, and the project was covered by GeekWire and 425 Magazine.</p>
       <p class="stack">Intel DPT · Canny edge detection · STL</p>
       <p class="links"><a href="https://reliefeelable.com" target="_blank" rel="noopener">reliefeelable.com ↗</a></p>
     </article>
@@ -279,9 +279,9 @@
       <h3>Gaize</h3>
       <p class="meta">Developer, team of 4 · Frontier Cascadia Hackathon · Sep 2026</p>
       <p class="award">Main Track Grand Champion · $17,500 in cash and awards</p>
-      <p class="lede">Control a Mac with your eyes and a webcam. Built for people who can’t use a mouse.</p>
+      <p class="lede">Gaize lets you control a Mac with your eyes and a webcam. We built it for people who can’t use a mouse.</p>
       <h4>My part</h4>
-      <p>The native control layer: gaze-to-cursor mapping, blink and wink clicks, drag, and an on-screen keyboard. LLM sentence completion cut a test sentence from 37 selections to 12.</p>
+      <p>I built the native control layer, which handles moving the cursor where you look, blink and wink clicks, dragging and an on-screen keyboard. LLM sentence completion cut one test sentence from 37 selections to 12.</p>
       <p class="stack">Python · MediaPipe · PyObjC</p>
       <p class="links"><a href="https://github.com/maloocas/Gaize" target="_blank" rel="noopener">code ↗</a></p>
     </article>
@@ -289,9 +289,10 @@
     <article class="doc" id="projects/streamwatch.md" data-path="projects/streamwatch.md" data-date="2026-06">
       <h3>StreamWatch</h3>
       <p class="meta">Solo developer · Congressional App Challenge 2026 · Jun – Oct 2026</p>
-      <p class="lede">Photograph a polluted stream; the app identifies the pollution and reports it to the agency responsible.</p>
+      <p class="lede">You take a photo of a polluted stream, and StreamWatch identifies the pollution and reports it to the agency responsible.</p>
       <h4>How</h4>
-      <p>A vision model sorts the photo into six pollution categories, the app routes a structured report to the right agency, and swim-safety ratings come from EPA and King County data. Shaped with feedback from Sno-King Watershed Council, Puget Soundkeeper, Adopt A Stream Foundation and WA Ecology; demoed at StreamFest 2026, where Sno-King offered to share it with its volunteer stream monitors.</p>
+      <p>A vision model sorts the photo into one of six pollution categories, and the app sends a structured report to the right agency. Swim-safety ratings come from EPA and King County data.</p>
+      <p>I shaped it with feedback from the Sno-King Watershed Council, Puget Soundkeeper, the Adopt A Stream Foundation and Washington’s Department of Ecology. I demoed it at StreamFest 2026, where Sno-King offered to share it with its volunteer stream monitors.</p>
       <p class="stack">React Native · TypeScript · Firebase</p>
       <p class="links"><a href="https://github.com/Fusingchart/StreamWatch" target="_blank" rel="noopener">code ↗</a></p>
     </article>
@@ -299,11 +300,11 @@
     <article class="doc" id="projects/graceful-tree.md" data-path="projects/graceful-tree.md" data-date="2026-08">
       <h3>Graceful tree conjecture</h3>
       <p class="meta">Independent math project · Aug 2026</p>
-      <p class="lede">The conjecture: every tree with n vertices can be numbered 0 to n−1 so that the differences across its edges are all different. It has been open since the 1960s.</p>
+      <p class="lede">The graceful tree conjecture says every tree with n vertices can be numbered 0 to n−1 so that the differences across its edges are all different. It has been open since the 1960s.</p>
       <h4>How</h4>
-      <p>An exhaustive search in C over all 1,346,023 trees with up to 20 vertices. Every one was graceful. I also defined a new “run” statistic on graceful labelings and proved its exact value for every comet tree.</p>
+      <p>I wrote an exhaustive search in C and ran it on all 1,346,023 trees with up to 20 vertices. Every one was graceful. I also defined a new “run” statistic on graceful labelings and proved its exact value for every comet tree.</p>
       <figure class="fig" data-name="graceful-comet.svg">
-        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 230" role="img" aria-label="A comet tree with 9 vertices numbered 0 to 8. The centre is 0, its four leaves are 1, 3, 5 and 7, and its tail is 8, 2, 6, 4. The eight edge differences are 1 through 8.">
+        <div class="diagram-scroll"><svg class="diagram" viewBox="0 0 780 230" role="img" aria-label="A comet tree with 9 vertices numbered 0 to 8. The center is 0, its four leaves are 1, 3, 5 and 7, and its tail is 8, 2, 6, 4. The eight edge differences are 1 through 8.">
           <path class="edge" d="M300 115 L222 37 M300 115 L197 77 M300 115 L197 153 M300 115 L222 193 M300 115 L740 115"/>
           <text class="elabel" x="261" y="80" text-anchor="middle">1</text>
           <text class="elabel" x="248" y="100" text-anchor="middle">3</text>
@@ -332,7 +333,7 @@
     <article class="doc" id="projects/ftc-visionstack.md" data-path="projects/ftc-visionstack.md" data-date="2026-11">
       <h3>FTC VisionStack</h3>
       <p class="meta">Open-source course · FTC Team 21229 Quality Control · Nov 2026</p>
-      <p class="lede">A free computer-vision course for robotics teams: 48 lessons from camera geometry to autonomous integration, Java examples for the FTC SDK, and interactive labs.</p>
+      <p class="lede">FTC VisionStack is a free computer-vision course for robotics teams. It has 48 lessons, from camera geometry up to using vision in autonomous, with Java examples for the FTC SDK and interactive labs.</p>
       <p class="stack">JavaScript · Java · FTC SDK</p>
       <p class="links"><a href="https://fusingchart.github.io/ftc-visionstack/" target="_blank" rel="noopener">website ↗</a> <a href="https://github.com/Fusingchart/ftc-visionstack" target="_blank" rel="noopener">code ↗</a></p>
     </article>
@@ -340,13 +341,13 @@
     <article class="doc" id="projects/more.md" data-path="projects/more.md" data-date="2026-12">
       <h3>Smaller projects</h3>
       <ul class="more">
-        <li><b>replaycache</b> — an action cache that lets web-browsing AI agents replay steps they already worked out instead of re-planning. Measured how fast pages change across 186 sites from Wayback Machine snapshots.</li>
-        <li><b>Battlecode 2026</b> — solo C++ bot for the real-time strategy AI competition, tuned with self-play tournaments; ladder rating rose from 1465 to 1542.</li>
-        <li><b>XRP Starter Web</b> — added a Blockly visual-coding mode and an in-browser physics simulator to the XRP robot’s web IDE.</li>
-        <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a> — MCP server that lets AI assistants compare colleges and find scholarships from Department of Education and Labor data.</li>
-        <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">ai-glasses ↗</a> — DIY AR glasses that pull up relevant notes while you talk. In progress.</li>
-        <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a> — a reinforcement-learning agent driven by curiosity, with exploration heatmaps.</li>
-        <li><b>SolarRollar</b> — a solar panel that rolls a clear sheet over its cells to clean itself; a Python classifier decides when.</li>
+        <li><b>replaycache</b>: an action cache that lets web-browsing AI agents replay steps they’ve already worked out instead of planning them again. I measured how fast pages change across 186 sites using Wayback Machine snapshots.</li>
+        <li><b>Battlecode 2026</b>: a C++ bot I wrote on my own for the real-time strategy AI competition. I tuned it with self-play tournaments, and its ladder rating went from 1465 to 1542.</li>
+        <li><b>XRP Starter Web</b>: I added a Blockly visual-coding mode and an in-browser physics simulator to the XRP robot’s web IDE.</li>
+        <li><a href="https://github.com/Fusingchart/college-aid-mcp" target="_blank" rel="noopener">college-aid-mcp ↗</a>: an MCP server that lets AI assistants compare colleges and find scholarships using Department of Education and Labor data.</li>
+        <li><a href="https://github.com/Fusingchart/ai-glasses" target="_blank" rel="noopener">ai-glasses ↗</a>: DIY AR glasses that pull up relevant notes while you talk. Still in progress.</li>
+        <li><a href="https://github.com/Fusingchart/curiosity-explorer" target="_blank" rel="noopener">curiosity-explorer ↗</a>: a reinforcement-learning agent driven by curiosity, with heatmaps of where it explored.</li>
+        <li><b>SolarRollar</b>: a solar panel that cleans itself by rolling a clear sheet over its cells. A Python classifier decides when.</li>
       </ul>
     </article>
 
@@ -354,9 +355,9 @@
       <h3>World Robot Olympiad</h3>
       <p class="meta">Co-founder &amp; co-captain, Team Mission Possible · 2023 – present</p>
       <p class="award">Team USA at the World Finals · Türkiye 2024 · Singapore 2025</p>
-      <p class="lede">Getting an autonomous robot to drive exactly where it’s told.</p>
+      <p class="lede">I work on getting our autonomous robot to drive exactly where it’s supposed to.</p>
       <h4>Code</h4>
-      <p>Built TAPE, an ML tuner for turn-controller gains that makes its own training data: it runs test turns and measures each turn’s error with image processing. Wrote a pure-pursuit path follower with IMU-fused odometry, and a route recorder.</p>
+      <p>I built TAPE, an ML tuner for the turn controller’s gains. It makes its own training data by running test turns and measuring each turn’s error with image processing. I also wrote a pure-pursuit path follower that uses IMU-fused odometry, and a route recorder.</p>
       <p class="stack">image processing · pure pursuit · IMU-fused odometry</p>
     </article>
 
@@ -364,9 +365,10 @@
       <h3>FIRST Tech Challenge</h3>
       <p class="meta">Build &amp; outreach lead, 21229 Quality Control · programmer, SounderBots (2024–25) · 2024 – present</p>
       <p class="award">Division Sustain Award &amp; 4th in division · World Championship 2026</p>
-      <p class="lede">Taught the robot to find and pick up balls on its own.</p>
+      <p class="lede">I taught our robot to find and pick up balls on its own.</p>
       <h4>Code</h4>
-      <p>An OpenCV pipeline on a Limelight camera at 83 fps that separates touching balls and ranges a target at 48 in to within an inch. A browser simulator of the camera and pursuit controller reproduced a stall that left the robot 11 in short of the ball; the fix brought it within 2 in. Now designing the 2026–27 turret in parametric CAD (CadQuery): a servo-driven ring gear with scripted collision and gear-mesh checks.</p>
+      <p>I wrote an OpenCV pipeline for a Limelight camera that runs at 83 fps. It separates balls that are touching, and it measures the distance to a target 48 in away to within an inch.</p>
+      <p>I also built a browser simulator of the camera and the pursuit controller. It reproduced a stall that left the robot 11 in short of the ball, and the fix brought it within 2 in. Now I’m designing the turret for the 2026–27 season in parametric CAD (CadQuery). It’s a servo-driven ring gear, with scripted checks for collisions and gear mesh.</p>
       <p class="stack">Java · Python · OpenCV · CadQuery</p>
       <p class="links"><a href="https://21229qualitycontrol.github.io/limelight-simulator/" target="_blank" rel="noopener">try the simulator ↗</a></p>
     </article>
@@ -375,9 +377,9 @@
       <h3>VEX V5 Robotics</h3>
       <p class="meta">Programmer, 917X (2026–27) · founder &amp; captain, 938U · co-captain, 938F · 2023 – present</p>
       <p class="award">Division finalist · World Championship 2025</p>
-      <p class="lede">Knowing where the robot is on the field, from sensors that each lie a little.</p>
+      <p class="lede">I work on how our robot figures out where it is on the field.</p>
       <h4>Code</h4>
-      <p>Built the lift’s finite-state machine and co-developed state estimation that fuses double-integrated IMU acceleration with wheel odometry and ray-casting localization off distance sensors. Wrote SD-card telemetry, 40 channels every 10 ms, with an offline analysis dashboard.</p>
+      <p>I built the lift’s finite-state machine. I also helped build the state estimation, which combines IMU acceleration (integrated twice), wheel odometry and ray-casting localization from distance sensors. For debugging, I wrote SD-card telemetry that logs 40 channels every 10 ms, plus a dashboard to analyze the logs afterward.</p>
       <p class="stack">C++ · state estimation · telemetry</p>
     </article>
 
